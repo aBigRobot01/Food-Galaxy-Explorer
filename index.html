@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -41,9 +41,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:6px;transition:width .6s ease;}
 .xp-sub{font-size:9px;color:var(--cyan);margin-top:2px;text-align:center;}
 
-#mute-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;
-  padding:6px 10px;cursor:pointer;font-size:16px;line-height:1;color:var(--text);}
-#mute-btn:hover{border-color:var(--cyan);}
+#mute-btn, #music-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;cursor:pointer;font-size:16px;line-height:1;color:var(--text);transition:all .2s;}
+#mute-btn:hover, #music-btn:hover{border-color:var(--cyan);}
 
 /* Nav */
 #nav{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
@@ -362,7 +362,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
       <div class="xp-sub" id="xp-sub">0 / 100 XP</div>
     </div>
-    <button id="mute-btn" onclick="toggleMute()" title="Toggle sound">&#128266;</button>
+    <button id="music-btn" onclick="toggleMusic()" title="Ambient Music: OFF (Click to play)">&#127925;</button>
+    <button id="mute-btn" onclick="toggleMute()" title="Toggle sound FX">&#128266;</button>
   </div>
 </div>
 
@@ -726,6 +727,91 @@ function toggleMute() {
   muted = !muted;
   document.getElementById('mute-btn').innerHTML = muted ? '&#128263;' : '&#128266;';
   if (!muted) sndClick();
+}
+
+// ═══════════════════════════════
+// AMBIENT SPACE SOUNDTRACK (PROCEDURAL)
+// ═══════════════════════════════
+let musicPlaying = false;
+let musicTimer = null;
+let musicChordIndex = 0;
+
+// Ethereal, low-stress space chords
+const SPACE_CHORDS = [
+  [130.81, 196.00, 261.63, 329.63, 392.00], // C maj
+  [110.00, 164.81, 220.00, 261.63, 329.63], // A min7
+  [87.31, 130.81, 174.61, 220.00, 261.63],  // F maj7
+  [98.00, 146.83, 196.00, 246.94, 293.66]   // G add9
+];
+const STAR_CHIMES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+
+function playAmbientPad(chordNotes) {
+  if (!musicPlaying) return;
+  const ctx = getCtx();
+  const dur = 7.0;
+  chordNotes.forEach((freq, idx) => {
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420 + (idx * 50);
+
+      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = freq;
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      const now = ctx.currentTime;
+      const targetVol = (0.015 / chordNotes.length);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(targetVol, now + 2.2);
+      gain.gain.setValueAtTime(targetVol, now + 4.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.start(now);
+      osc.stop(now + dur + 0.1);
+    } catch(e) {}
+  });
+
+  if (Math.random() > 0.35) {
+    const chimeFreq = STAR_CHIMES[Math.floor(Math.random() * STAR_CHIMES.length)];
+    const delay = 1.0 + Math.random() * 3.5;
+    setTimeout(() => {
+      if (!musicPlaying) return;
+      playTone(chimeFreq, 'sine', 1.6, 0.02);
+    }, delay * 1000);
+  }
+}
+
+function startMusicLoop() {
+  if (!musicPlaying) return;
+  const chord = SPACE_CHORDS[musicChordIndex % SPACE_CHORDS.length];
+  musicChordIndex++;
+  playAmbientPad(chord);
+  musicTimer = setTimeout(startMusicLoop, 6500);
+}
+
+function toggleMusic() {
+  musicPlaying = !musicPlaying;
+  const btn = document.getElementById('music-btn');
+  if (musicPlaying) {
+    getCtx();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    btn.innerHTML = '&#127926;';
+    btn.style.borderColor = 'var(--gold)';
+    btn.style.color = 'var(--gold)';
+    btn.title = 'Ambient Music: ON (Click to turn off)';
+    startMusicLoop();
+  } else {
+    if (musicTimer) clearTimeout(musicTimer);
+    btn.innerHTML = '&#127925;';
+    btn.style.borderColor = 'var(--border)';
+    btn.style.color = 'var(--text)';
+    btn.title = 'Ambient Music: OFF (Click to turn on)';
+  }
 }
 
 // ═══════════════════════════════
