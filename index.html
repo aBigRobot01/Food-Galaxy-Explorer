@@ -1,0 +1,2082 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Galaxy Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#05080f; --card:#0d1b3e; --cyan:#00d4e8; --green:#2ecc40;
+  --purple:#9b59b6; --gold:#f1c40f; --orange:#e67e22; --pink:#e91e8c;
+  --red:#e74c3c; --text:#fff; --dim:rgba(255,255,255,0.5); --border:rgba(0,212,232,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(1px 1px at 10% 15%,#fff,transparent),radial-gradient(1px 1px at 25% 42%,#fff,transparent),
+  radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 55% 60%,#fff,transparent),
+  radial-gradient(1px 1px at 68% 22%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 80% 75%,#fff,transparent),
+  radial-gradient(1px 1px at 15% 80%,#fff,transparent),radial-gradient(1px 1px at 44% 92%,rgba(255,255,255,.9),transparent),
+  radial-gradient(1px 1px at 73% 5%,#fff,transparent),radial-gradient(1px 1px at 33% 70%,#fff,transparent),
+  radial-gradient(1px 1px at 88% 12%,#fff,transparent),radial-gradient(1px 1px at 95% 65%,rgba(255,255,255,.8),transparent);}
+#app{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:14px;}
+
+/* HUD */
+#hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:rgba(13,27,62,.95);border:2px solid var(--cyan);border-radius:14px;
+  padding:12px 18px;margin-bottom:12px;box-shadow:0 0 24px rgba(0,212,232,.2);}
+.logo{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:18px;font-weight:900;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 16px rgba(0,212,232,.6);}
+.logo span{color:var(--gold);text-shadow:0 0 16px rgba(241,196,15,.7);}
+.hud-stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.stat-box{text-align:center;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:7px 13px;min-width:68px;}
+.stat-label{font-size:9px;color:var(--dim);margin-bottom:1px;font-weight:700;text-transform:uppercase;}
+.stat-value{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:19px;font-weight:900;color:var(--gold);letter-spacing:1px;}
+.stat-value.c{color:var(--cyan);}.stat-value.g{color:var(--green);}.stat-value.p{color:var(--purple);}
+.xp-wrap{min-width:120px;}
+.xp-label{font-size:9px;color:var(--dim);margin-bottom:3px;text-align:center;font-weight:700;}
+.xp-bar{height:11px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;border:1px solid var(--border);}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:6px;transition:width .6s ease;}
+.xp-sub{font-size:9px;color:var(--cyan);margin-top:2px;text-align:center;}
+
+#mute-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;cursor:pointer;font-size:16px;line-height:1;color:var(--text);}
+#mute-btn:hover{border-color:var(--cyan);}
+
+/* Nav */
+#nav{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+.nav-btn{flex:1;min-width:68px;padding:10px 5px;background:rgba(13,27,62,.8);
+  border:2px solid rgba(0,212,232,.15);border-radius:10px;color:var(--dim);cursor:pointer;
+  font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  transition:all .2s;text-align:center;}
+.nav-btn .ni{font-size:17px;display:block;margin-bottom:2px;}
+.nav-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.nav-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,232,.1);box-shadow:0 0 12px rgba(0,212,232,.15);}
+.nav-btn.special-math{border-color:rgba(155,89,182,.4);}
+.nav-btn.special-math.active{border-color:var(--purple);color:#d7bde2;background:rgba(155,89,182,.18);box-shadow:0 0 14px rgba(155,89,182,.3);}
+
+/* Panels */
+.panel{display:none;}.panel.active{display:block;}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.sec-head h2{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:16px;color:#fff;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 14px rgba(0,212,232,.4);}
+.badge{background:rgba(0,212,232,.1);border:1px solid rgba(0,212,232,.3);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--cyan);font-weight:700;}
+.badge-gold{background:rgba(241,196,15,.12);border-color:rgba(241,196,15,.4);color:var(--gold);}
+.badge-purple{background:rgba(155,89,182,.15);border-color:rgba(155,89,182,.4);color:#d7bde2;}
+
+/* Galaxy grid */
+#galaxy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:18px;}
+.planet-card{background:rgba(13,27,62,.9);border:2px solid rgba(0,212,232,.2);border-radius:16px;
+  padding:18px 14px;cursor:pointer;transition:all .25s;position:relative;text-align:center;}
+.planet-card:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,212,232,.2);}
+.planet-card.locked{opacity:.4;cursor:not-allowed;}.planet-card.locked:hover{transform:none;box-shadow:none;}
+.planet-card.add-card{border-style:dashed;opacity:.45;}
+.card-emoji{font-size:46px;display:block;margin-bottom:9px;}
+.card-zone{font-size:9px;color:var(--green);font-weight:800;margin-bottom:3px;letter-spacing:.5px;text-transform:uppercase;}
+.card-name{font-size:13px;font-weight:800;color:#fff;margin-bottom:5px;line-height:1.3;}
+.card-stars{font-size:14px;letter-spacing:2px;}
+.card-action{font-size:10px;color:var(--cyan);font-weight:600;}
+.card-lock{position:absolute;top:9px;right:11px;font-size:17px;}
+.card-unlock{font-size:10px;color:var(--dim);font-style:italic;}
+.protein-badge{position:absolute;top:8px;left:8px;background:rgba(241,196,15,.2);border:1px solid rgba(241,196,15,.5);
+  border-radius:10px;padding:2px 6px;font-size:9px;color:var(--gold);font-weight:700;}
+
+/* Mission */
+#mission-wrap{background:rgba(13,27,62,.95);border:2px solid var(--cyan);border-radius:16px;
+  padding:22px;box-shadow:0 0 32px rgba(0,212,232,.15);}
+.mission-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.mission-heading{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:15px;font-weight:900;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 14px rgba(0,212,232,.4);}
+.mission-counter{font-size:10px;color:var(--dim);}
+.food-spotlight{text-align:center;margin-bottom:20px;}
+.food-big-emoji{font-size:76px;display:block;margin-bottom:7px;}
+.food-big-name{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:22px;font-weight:900;color:#fff;margin-bottom:3px;letter-spacing:1px;text-shadow:0 0 14px rgba(255,255,255,.25);}
+.food-big-type{font-size:11px;color:var(--dim);}
+.food-why{font-size:11px;color:rgba(241,196,15,.75);margin-top:4px;line-height:1.5;}
+
+/* Steps */
+.steps-row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;margin-bottom:22px;padding:0 2px;}
+.steps-row::before{content:'';position:absolute;top:18px;left:9%;right:9%;height:2px;background:rgba(255,255,255,.07);}
+.step-node{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;}
+.step-dot{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.12);display:flex;
+  align-items:center;justify-content:center;font-size:16px;background:rgba(5,8,15,.9);transition:all .3s;}
+.step-dot.done{border-color:var(--green);background:rgba(46,204,64,.12);box-shadow:0 0 10px rgba(46,204,64,.35);}
+.step-dot.active{border-color:var(--cyan);background:rgba(0,212,232,.12);box-shadow:0 0 14px rgba(0,212,232,.5);animation:glow 1.6s infinite;}
+@keyframes glow{0%,100%{box-shadow:0 0 14px rgba(0,212,232,.5);}50%{box-shadow:0 0 26px rgba(0,212,232,.9);}}
+.step-name{font-size:8px;font-weight:700;color:var(--dim);text-align:center;max-width:54px;line-height:1.4;}
+.step-name.active{color:var(--cyan);}.step-name.done{color:var(--green);}
+.step-pts{font-size:8px;color:var(--gold);font-weight:700;}
+
+/* Challenge box */
+.challenge-box{background:rgba(0,0,0,.3);border:1px solid rgba(0,212,232,.2);border-radius:12px;
+  padding:18px;text-align:center;margin-bottom:16px;}
+.ch-label{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:11px;color:var(--cyan);font-weight:800;margin-bottom:8px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 10px rgba(0,212,232,.5);}
+.ch-text{font-size:15px;font-weight:700;color:#fff;line-height:1.6;margin-bottom:9px;}
+.ch-tip{font-size:11px;color:var(--dim);line-height:1.7;}
+
+/* Math Cognitive Distraction Tool inside mission */
+.mission-math-tools{background:rgba(155,89,182,.1);border:1px solid rgba(155,89,182,.3);
+  border-radius:12px;padding:14px;margin-bottom:18px;text-align:center;}
+.mmt-title{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:12px;font-weight:800;color:#d7bde2;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.mmt-desc{font-size:11px;color:var(--dim);line-height:1.6;margin-bottom:10px;}
+
+/* Countdown Distraction Card */
+#distraction-card{display:none;background:rgba(10,20,40,.95);border:2px solid var(--purple);
+  border-radius:14px;padding:18px;margin-bottom:16px;text-align:center;box-shadow:0 0 30px rgba(155,89,182,.3);}
+#distraction-card.active{display:block;}
+.timer-big{font-family:'Orbitron',monospace;font-size:42px;font-weight:900;color:var(--gold);margin-bottom:6px;line-height:1;letter-spacing:2px;text-shadow:0 0 20px rgba(241,196,15,.6);}
+.distract-prob{font-size:20px;font-weight:800;color:var(--cyan);margin:10px 0;}
+.distract-msg{font-size:12px;color:#fff;font-weight:700;margin-bottom:10px;}
+
+/* Buttons */
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;cursor:pointer;
+  font-family:'Segoe UI',Arial,sans-serif;font-weight:800;font-size:13px;border:2px solid;transition:all .2s;text-align:center;}
+.btn-cyan  {background:rgba(0,212,232,.15);border-color:var(--cyan);color:var(--cyan);}
+.btn-green {background:rgba(46,204,64,.15);border-color:var(--green);color:var(--green);}
+.btn-gold  {background:rgba(241,196,15,.15);border-color:var(--gold);color:var(--gold);}
+.btn-purple{background:rgba(155,89,182,.2);border-color:var(--purple);color:#d7bde2;}
+.btn-ghost {background:transparent;border-color:rgba(255,255,255,.2);color:var(--dim);}
+.btn-red   {background:rgba(231,76,60,.15);border-color:var(--red);color:var(--red);}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15);}
+.btn-sm{padding:7px 14px;font-size:11px;}
+.btn-block{display:block;width:100%;}
+.btn-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+.skip-line{text-align:center;margin-top:9px;font-size:11px;color:var(--dim);}
+.skip-line a{color:rgba(231,76,60,.7);cursor:pointer;text-decoration:underline;}
+
+/* Overlay + Popup */
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:100;backdrop-filter:blur(4px);}
+#overlay.show{display:block;}
+#popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:#0a1428;border:3px solid var(--gold);border-radius:20px;padding:30px 38px;
+  text-align:center;z-index:101;min-width:290px;max-width:420px;width:90%;
+  box-shadow:0 0 60px rgba(241,196,15,.4);transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+#popup.show{transform:translate(-50%,-50%) scale(1);}
+.pop-icon{font-size:58px;display:block;margin-bottom:10px;animation:bounce .7s infinite alternate;}
+@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-8px);}}
+.pop-title{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:19px;font-weight:900;color:var(--gold);margin-bottom:7px;letter-spacing:1.5px;text-transform:uppercase;}
+.pop-xp{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:24px;font-weight:900;color:var(--cyan);margin-bottom:10px;letter-spacing:1px;}
+.pop-msg{font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:18px;}
+
+/* Level banner */
+#lvl-banner{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-120px);
+  background:linear-gradient(135deg,var(--purple),var(--cyan));border-radius:12px;
+  padding:11px 26px;font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:14px;font-weight:900;color:#fff;z-index:200;
+  letter-spacing:1.5px;text-transform:uppercase;
+  box-shadow:0 4px 32px rgba(155,89,182,.6);white-space:nowrap;
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
+#lvl-banner.show{transform:translateX(-50%) translateY(0);}
+
+/* Journal */
+.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px;}
+.j-card{background:rgba(13,27,62,.9);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center;}
+.j-emoji{font-size:32px;display:block;margin-bottom:7px;}
+.j-name{font-size:11px;font-weight:800;color:#fff;margin-bottom:3px;line-height:1.3;}
+.j-step{font-size:10px;color:var(--cyan);font-weight:600;margin-bottom:2px;}
+.j-stars{font-size:11px;letter-spacing:1px;}
+.j-date{font-size:9px;color:var(--dim);margin-top:3px;}
+
+/* Achievements */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:11px;}
+.ach-card{background:rgba(13,27,62,.9);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:13px 15px;display:flex;align-items:center;gap:11px;}
+.ach-card.earned{border-color:var(--gold);box-shadow:0 0 10px rgba(241,196,15,.12);}
+.ach-card.locked-ach{opacity:.32;}
+.ach-icon{font-size:28px;min-width:34px;text-align:center;}
+.ach-name{font-size:11px;font-weight:800;color:#fff;margin-bottom:2px;}
+.ach-card.earned .ach-name{color:var(--gold);}
+.ach-desc{font-size:10px;color:var(--dim);line-height:1.5;}
+
+/* Rewards */
+.reward-intro{background:rgba(13,27,62,.7);border:1px solid rgba(241,196,15,.2);border-radius:12px;padding:16px;margin-bottom:14px;font-size:12px;color:var(--dim);line-height:1.8;}
+.reward-intro strong{color:var(--gold);}
+.rewards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:16px;}
+.reward-card{background:rgba(13,27,62,.9);border:2px solid rgba(241,196,15,.2);border-radius:14px;padding:18px;text-align:center;transition:all .25s;}
+.reward-card.affordable{border-color:rgba(241,196,15,.5);cursor:pointer;}
+.reward-card.affordable:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 6px 20px rgba(241,196,15,.2);}
+.reward-card.unaffordable{opacity:.45;}
+.r-icon{font-size:40px;display:block;margin-bottom:9px;}
+.r-name{font-size:14px;font-weight:800;color:#fff;margin-bottom:5px;}
+.r-desc{font-size:10px;color:var(--dim);margin-bottom:10px;line-height:1.6;}
+.r-cost{font-size:13px;font-weight:800;color:var(--gold);}
+.r-cost.can{color:var(--green);}
+.r-history{margin-top:16px;}
+.r-history h3{font-size:12px;color:var(--dim);margin-bottom:10px;font-weight:700;text-transform:uppercase;}
+.r-hist-item{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);border-radius:8px;padding:9px 12px;margin-bottom:6px;font-size:11px;}
+.r-hist-item .rh-icon{font-size:20px;}
+.rh-name{font-weight:700;color:#fff;}
+.rh-date{font-size:9px;color:var(--dim);margin-top:1px;}
+
+#chest-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  background:#0a1428;border:3px solid var(--gold);border-radius:20px;padding:32px 40px;
+  text-align:center;z-index:102;min-width:290px;max-width:380px;width:90%;
+  box-shadow:0 0 70px rgba(241,196,15,.5);transition:transform .45s cubic-bezier(.34,1.56,.64,1);}
+#chest-popup.show{transform:translate(-50%,-50%) scale(1);}
+.chest-anim{font-size:72px;display:block;margin-bottom:12px;animation:bounce .6s infinite alternate;}
+.chest-title{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:22px;font-weight:900;color:var(--gold);margin-bottom:6px;letter-spacing:1.5px;text-transform:uppercase;}
+.chest-reward{font-size:16px;color:var(--cyan);margin-bottom:8px;}
+.chest-bal{font-size:12px;color:var(--dim);margin-bottom:20px;}
+
+/* ═══════════════════════════════════
+   COSMIC MATH LAB STYLES
+   ═══════════════════════════════════ */
+.math-hub-head{background:linear-gradient(135deg,rgba(155,89,182,.2),rgba(0,212,232,.1));
+  border:2px solid var(--purple);border-radius:16px;padding:20px;margin-bottom:16px;}
+.math-hub-title{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:17px;font-weight:900;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:8px;letter-spacing:1px;text-transform:uppercase;}
+.math-hub-sub{font-size:12px;color:var(--dim);line-height:1.7;}
+
+.math-modes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:18px;}
+.math-mode-card{background:rgba(13,27,62,.9);border:2px solid rgba(155,89,182,.3);border-radius:14px;
+  padding:18px;text-align:center;cursor:pointer;transition:all .25s;}
+.math-mode-card:hover{border-color:#d7bde2;transform:translateY(-3px);box-shadow:0 6px 22px rgba(155,89,182,.3);}
+.mmc-icon{font-size:38px;display:block;margin-bottom:8px;}
+.mmc-name{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:13px;font-weight:900;color:#fff;margin-bottom:4px;letter-spacing:1px;}
+.mmc-desc{font-size:11px;color:var(--dim);line-height:1.5;margin-bottom:10px;}
+.mmc-reward{font-size:10px;color:var(--gold);font-weight:700;}
+
+/* Active Math Arena */
+#math-arena{display:none;background:rgba(10,20,40,.95);border:2px solid var(--purple);
+  border-radius:16px;padding:22px;box-shadow:0 0 32px rgba(155,89,182,.2);margin-bottom:16px;}
+#math-arena.active{display:block;}
+.arena-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.arena-stat{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.5px;}
+.arena-stat span{color:var(--gold);font-size:15px;font-weight:900;}
+.math-problem-box{background:rgba(0,0,0,.4);border:1px solid rgba(155,89,182,.4);border-radius:14px;
+  padding:24px 18px;text-align:center;margin-bottom:18px;}
+.math-category-tag{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:10px;color:#d7bde2;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.math-equation{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:#fff;letter-spacing:2px;margin-bottom:6px;line-height:1.4;text-shadow:0 0 16px rgba(0,212,232,.5);}
+.math-equation.is-code-snippet, #distract-eq.is-code-snippet, #mbm-eq.is-code-snippet {
+  font-family:'Consolas','Courier New',monospace !important;
+  font-size:15px !important;
+  line-height:1.5 !important;
+  text-align:left !important;
+  background:rgba(0,0,0,0.75) !important;
+  border:1px solid rgba(57,255,20,0.5) !important;
+  border-radius:8px !important;
+  padding:10px 14px !important;
+  white-space:pre-wrap !important;
+  color:#39ff14 !important;
+  text-shadow:0 0 10px rgba(57,255,20,0.4) !important;
+  max-width:460px !important;
+  margin:10px auto !important;
+}
+.math-hint{font-size:11px;color:var(--dim);font-style:italic;}
+
+.math-options-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+.math-opt-btn{background:rgba(13,27,62,.9);border:2px solid rgba(0,212,232,.3);border-radius:12px;
+  padding:14px;font-size:18px;font-weight:900;color:#fff;cursor:pointer;transition:all .15s;text-align:center;}
+.math-opt-btn:hover{border-color:var(--cyan);background:rgba(0,212,232,.12);transform:scale(1.02);}
+.math-opt-btn.correct{border-color:var(--green);background:rgba(46,204,64,.25);color:var(--green);}
+.math-opt-btn.wrong{border-color:var(--red);background:rgba(231,76,60,.25);color:#ff9999;}
+
+.math-feedback{min-height:22px;text-align:center;font-size:12px;font-weight:700;margin-bottom:10px;}
+.math-feedback.good{color:var(--green);}.math-feedback.bad{color:var(--orange);}
+
+/* Quick Math Modal (Brain Break) */
+#math-break-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:115;
+  backdrop-filter:blur(5px);padding:20px;overflow-y:auto;}
+#math-break-modal.show{display:flex;align-items:center;justify-content:center;}
+.mbm-card{background:#0a1428;border:2px solid var(--purple);border-radius:18px;max-width:480px;width:100%;
+  padding:24px;box-shadow:0 0 50px rgba(155,89,182,.4);text-align:center;}
+
+/* Settings & Library */
+.settings-block{background:rgba(13,27,62,.6);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;}
+.settings-block h3{font-size:12px;color:var(--cyan);margin-bottom:10px;font-weight:800;letter-spacing:.5px;}
+.settings-block p{font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:9px;}
+.food-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;}
+.food-tag{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:600;}
+.food-tag.safe-t{border-color:rgba(46,204,64,.4);color:var(--green);}
+.food-tag.target-t{border-color:rgba(0,212,232,.4);color:var(--cyan);}
+.rm{cursor:pointer;color:var(--pink);font-size:14px;line-height:1;font-weight:900;}
+.rm:hover{color:red;}
+.input-row{display:flex;gap:7px;}
+.spi{flex:1;background:rgba(0,0,0,.4);border:1px solid rgba(0,212,232,.3);border-radius:8px;
+  padding:9px 13px;color:#fff;font-family:'Segoe UI',Arial,sans-serif;font-size:12px;outline:none;transition:border-color .2s;}
+.spi:focus{border-color:var(--cyan);}
+.spi::placeholder{color:rgba(255,255,255,.3);}
+.astro-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;}
+.ap{font-size:26px;cursor:pointer;border-radius:8px;padding:3px;border:2px solid transparent;transition:border-color .2s;}
+.ap:hover{border-color:var(--cyan);}.ap.sel{border-color:var(--gold);}
+
+/* Food Library Modal */
+#lib-modal{position:fixed;inset:0;z-index:110;display:none;overflow-y:auto;padding:20px;}
+#lib-modal.show{display:block;}
+#lib-inner{background:#0a1428;border:2px solid var(--cyan);border-radius:18px;max-width:860px;
+  margin:0 auto;padding:24px;box-shadow:0 0 40px rgba(0,212,232,.2);}
+.lib-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.lib-head h2{font-size:16px;font-weight:900;color:var(--cyan);}
+.lib-intro{font-size:12px;color:var(--dim);line-height:1.8;background:rgba(0,0,0,.2);border-radius:10px;padding:14px;margin-bottom:16px;}
+.lib-intro strong{color:var(--gold);}
+.lib-cat{margin-bottom:20px;}
+.lib-cat-title{font-size:13px;font-weight:800;color:#fff;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08);}
+.lib-foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;}
+.lib-food{background:rgba(13,27,62,.9);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;cursor:pointer;transition:all .2s;}
+.lib-food:hover{border-color:var(--cyan);background:rgba(0,212,232,.05);}
+.lib-food.added{border-color:var(--green);opacity:.6;cursor:default;}
+.lf-top{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.lf-emoji{font-size:30px;}
+.lf-name{font-size:12px;font-weight:800;color:#fff;line-height:1.3;}
+.lf-tier{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;}
+.tier-easy{background:rgba(46,204,64,.2);color:var(--green);}
+.tier-medium{background:rgba(241,196,15,.2);color:var(--gold);}
+.tier-harder{background:rgba(231,76,60,.2);color:#e98c82;}
+.lf-why{font-size:10px;color:var(--dim);line-height:1.6;margin-bottom:7px;}
+.lf-protein{font-size:9px;color:var(--gold);font-weight:700;}
+.lf-btn-row{display:flex;gap:6px;flex-wrap:wrap;}
+.lf-btn{font-size:9px;padding:4px 9px;border-radius:7px;cursor:pointer;font-weight:700;border:1px solid;transition:all .2s;font-family:'Segoe UI',Arial,sans-serif;}
+.lf-btn-s{border-color:rgba(46,204,64,.5);color:var(--green);background:rgba(46,204,64,.1);}
+.lf-btn-t{border-color:rgba(0,212,232,.5);color:var(--cyan);background:rgba(0,212,232,.1);}
+.lf-btn:hover{filter:brightness(1.2);}
+
+/* Empty */
+.empty{text-align:center;padding:44px 20px;color:var(--dim);font-size:12px;line-height:2;}
+.empty-icon{font-size:46px;display:block;margin-bottom:12px;opacity:.45;}
+
+/* Particle */
+.ptcl{position:fixed;pointer-events:none;z-index:300;font-size:21px;animation:floatUp 1.2s ease-out forwards;}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1);}to{opacity:0;transform:translateY(-90px) scale(.4);}}
+
+@media(max-width:580px){
+  #hud{flex-direction:column;align-items:flex-start;}
+  .mission-heading{font-size:12px;}
+  .food-big-name{font-size:16px;}
+  .ch-text{font-size:13px;}
+  .step-dot{width:30px;height:30px;font-size:13px;}
+  .math-options-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HUD -->
+<div id="hud">
+  <div class="logo"><span>Food</span> Galaxy Explorer</div>
+  <div id="hud-astro" style="font-size:34px;"></div>
+  <div class="hud-stats">
+    <div class="stat-box"><div class="stat-label">Credits</div><div class="stat-value" id="s-credits">0</div></div>
+    <div class="stat-box"><div class="stat-label">Streak</div><div class="stat-value c" id="s-streak">0</div></div>
+    <div class="stat-box"><div class="stat-label">Level</div><div class="stat-value g" id="s-level">1</div></div>
+    <div class="stat-box"><div class="stat-label">Math Score</div><div class="stat-value p" id="s-math-pts">0</div></div>
+    <div class="xp-wrap">
+      <div class="xp-label">XP to Next Level</div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <div class="xp-sub" id="xp-sub">0 / 100 XP</div>
+    </div>
+    <button id="mute-btn" onclick="toggleMute()" title="Toggle sound">&#128266;</button>
+  </div>
+</div>
+
+<!-- Nav -->
+<div id="nav">
+  <button class="nav-btn active" onclick="showPanel('galaxy')" id="nav-galaxy"><span class="ni">&#127756;</span>Galaxy Map</button>
+  <button class="nav-btn special-math" onclick="showPanel('math')" id="nav-math"><span class="ni">&#129504;</span>Brain Lab</button>
+  <button class="nav-btn" onclick="showPanel('journal')" id="nav-journal"><span class="ni">&#128214;</span>Food Log</button>
+  <button class="nav-btn" onclick="showPanel('achievements')" id="nav-achievements"><span class="ni">&#127942;</span>Badges</button>
+  <button class="nav-btn" onclick="showPanel('rewards')" id="nav-rewards"><span class="ni">&#127873;</span>Rewards</button>
+  <button class="nav-btn" onclick="showPanel('settings')" id="nav-settings"><span class="ni">&#9881;</span>Setup</button>
+</div>
+
+<!-- Galaxy Map -->
+<div id="panel-galaxy" class="panel active">
+  <div class="sec-head">
+    <h2>Choose Your Mission</h2>
+    <div class="badge" id="missions-badge">0 complete</div>
+    <button class="btn btn-purple btn-sm" onclick="openLibrary()" style="margin-left:auto;">&#128218; Food Library</button>
+  </div>
+  <div id="galaxy-grid"></div>
+</div>
+
+<!-- Mission Screen -->
+<div id="panel-mission" class="panel">
+  <div id="mission-wrap">
+    <div class="mission-top">
+      <button class="btn btn-ghost btn-sm" onclick="exitMission()">&#8592; Back</button>
+      <div class="mission-heading" id="mission-heading">Mission</div>
+      <div class="mission-counter" id="mission-counter">Step 1 of 5</div>
+    </div>
+    <div class="food-spotlight">
+      <span class="food-big-emoji" id="food-big-emoji"></span>
+      <div class="food-big-name" id="food-big-name"></div>
+      <div class="food-big-type" id="food-big-type"></div>
+      <div class="food-why" id="food-why"></div>
+    </div>
+
+    <div class="steps-row" id="steps-row"></div>
+
+    <div class="challenge-box">
+      <div class="ch-label" id="ch-label">Step 1 - Look</div>
+      <div class="ch-text" id="ch-text">Look at this food.</div>
+      <div class="ch-tip" id="ch-tip"></div>
+    </div>
+
+    <!-- Cognitive Distraction Container (Active during touch/lips/taste) -->
+    <div id="distraction-card">
+      <div class="distract-msg" id="distract-status">&#129504; Hold food while solving! Countdown:</div>
+      <div class="timer-big" id="distract-timer">5</div>
+      <div class="distract-prob" id="distract-eq">14 &times; 6 - 19 = ?</div>
+      <div class="math-options-grid" id="distract-options"></div>
+      <div style="font-size:10px;color:var(--dim);margin-top:6px;">Focus on the puzzle! Keeps your brain in problem-solving mode.</div>
+    </div>
+
+    <!-- Cognitive Brain Break / Distraction Tools Bar -->
+    <div class="mission-math-tools" id="mission-math-tools">
+      <div class="mmt-title">&#129504; Cognitive Power-Up & Distraction Tools</div>
+      <div class="mmt-desc">Need to break the tension or distract your mouth? Solve a Python code snippet, math puzzle, or riddle to engage your brain!</div>
+      <div class="btn-row">
+        <button class="btn btn-purple btn-sm" onclick="launchInMissionBrainBreak()">&#9889; Quick Brain Break (Math, Python, or Riddle)</button>
+        <button class="btn btn-gold btn-sm" id="btn-timed-distraction" onclick="startTimedDistraction()">&#127919; 5-Second Brain Distraction Touch (+Bonus XP)</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-green" id="btn-complete-step" onclick="completeStep()">I did it! <span id="step-reward">+15 XP</span></button>
+    </div>
+    <div class="skip-line">Not ready? <a onclick="skipStep()">Skip this step - no penalty.</a> Bravery is a journey.</div>
+  </div>
+</div>
+
+<!-- Cosmic Brain Lab Panel -->
+<div id="panel-math" class="panel">
+  <div class="sec-head">
+    <h2>&#129504; Cosmic Brain Lab</h2>
+    <div class="badge badge-purple" id="math-score-badge">0 puzzles solved</div>
+    <div class="badge badge-gold" id="math-credits-earned">0 credits earned</div>
+  </div>
+
+  <div class="math-hub-head">
+    <div class="math-hub-title">&#128640; 99th-Percentile Math & Python Arcade</div>
+    <div class="math-hub-sub">
+      Train your brain with competition-grade math, real Python code snippets, and space logic puzzles.
+      Every correct answer earns <strong>Space Credits</strong> to spend in your Rewards Chest!
+    </div>
+  </div>
+
+  <!-- Brain Modes Selection -->
+  <div class="math-modes-grid" id="math-modes-grid">
+    <div class="math-mode-card" onclick="startMathMode('warp')">
+      <span class="mmc-icon">&#9889;</span>
+      <div class="mmc-name">60-Sec Warp Speed Drill</div>
+      <div class="mmc-desc">Race the clock! Mixed high-speed stream of Math, Python code, and Logic puzzles.</div>
+      <div class="mmc-reward">&#127942; Best: <span id="math-high-warp">0</span> | +1 Credit per answer</div>
+    </div>
+
+    <div class="math-mode-card" onclick="startMathMode('python')">
+      <span class="mmc-icon">&#128013;</span>
+      <div class="mmc-name">Python Terminal Hacker</div>
+      <div class="mmc-desc">Predict outputs of real Python code, inventory arrays, RPG health variables, and game loops!</div>
+      <div class="mmc-reward">&#128187; Python Dev Mode | +2 Credits per code</div>
+    </div>
+
+    <div class="math-mode-card" onclick="startMathMode('streak')">
+      <span class="mmc-icon">&#128302;</span>
+      <div class="mmc-name">Orbital Math Breaker</div>
+      <div class="mmc-desc">Endless streak mode with multiplier combos (1x, 2x, 3x, 5x). Don't break the streak!</div>
+      <div class="mmc-reward">&#128293; Best Streak: <span id="math-high-streak">0</span> | Huge combo credits</div>
+    </div>
+
+    <div class="math-mode-card" onclick="startMathMode('puzzles')">
+      <span class="mmc-icon">&#129505;</span>
+      <div class="mmc-name">Cosmic Ciphers & Riddles</div>
+      <div class="mmc-desc">Binary code translations, alien Caesar shift ciphers, and space logic riddles!</div>
+      <div class="mmc-reward">&#128142; +5 Credits per solved code</div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Active Math Arena (when playing) -->
+  <div id="math-arena">
+    <div class="arena-top">
+      <button class="btn btn-ghost btn-sm" onclick="exitMathArena()">&#8592; Back to Modes</button>
+      <div class="arena-stat" id="arena-timer-stat" style="display:none;">Time Left: <span id="arena-time">60</span>s</div>
+      <div class="arena-stat">Streak: <span id="arena-streak">0</span> <span id="arena-mult">1x</span></div>
+      <div class="arena-stat">Score: <span id="arena-score">0</span></div>
+    </div>
+
+    <div class="math-problem-box">
+      <div class="math-category-tag" id="arena-cat">PRE-ALGEBRA</div>
+      <div class="math-equation" id="arena-equation">4x - 17 = 35</div>
+      <div class="math-hint" id="arena-hint">Solve for x</div>
+    </div>
+
+    <div class="math-options-grid" id="arena-options"></div>
+
+    <div class="math-feedback" id="arena-feedback"></div>
+  </div>
+</div>
+
+<!-- Journal -->
+<div id="panel-journal" class="panel">
+  <div class="sec-head"><h2>Food Explorer Log</h2><div class="badge" id="journal-badge">0 entries</div></div>
+  <div id="journal-grid" class="journal-grid"></div>
+</div>
+
+<!-- Achievements -->
+<div id="panel-achievements" class="panel">
+  <div class="sec-head"><h2>Space Badges</h2><div class="badge" id="ach-badge">0 earned</div></div>
+  <div id="ach-grid" class="ach-grid"></div>
+</div>
+
+<!-- Rewards Chest -->
+<div id="panel-rewards" class="panel">
+  <div class="sec-head">
+    <h2>&#127873; Rewards Chest</h2>
+    <div class="badge" id="rewards-credits-badge">0 credits</div>
+  </div>
+  <div class="reward-intro">
+    <strong>How it works:</strong> Complete feeding mission steps OR solve math challenges in the Math Lab to earn Space Credits.
+    Spend them here on real rewards! Ask a parent to unlock when you have enough. 
+    You have <strong id="rewards-balance">0</strong> credits to spend.
+  </div>
+  <div class="btn-row" style="margin-bottom:14px;">
+    <button class="btn btn-gold btn-sm" onclick="openAddReward()">+ Add a Custom Reward</button>
+  </div>
+  <div id="rewards-grid" class="rewards-grid"></div>
+  <div class="r-history">
+    <h3>&#9203; Reward History</h3>
+    <div id="reward-history"></div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="panel-settings" class="panel">
+  <div class="sec-head"><h2>Mission Setup</h2></div>
+
+  <div class="settings-block">
+    <h3>&#129518; Math Level Calibration</h3>
+    <p>Fine-tune the complexity of math distraction puzzles and arcade drills for your son.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-sm btn-purple" id="m-diff-adv" onclick="setMathDiff('adv')">Advanced (6th/7th Grade)</button>
+      <button class="btn btn-sm btn-gold" id="m-diff-99" onclick="setMathDiff('99')">&#128293; 99th Percentile Master (Pre-Algebra & Sequences)</button>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3>&#128994; Safe Foods (foods he already eats)</h3>
+    <p>These become practice missions. Doing the exposure steps on familiar foods builds the habit before introducing new ones.</p>
+    <div class="food-tags" id="safe-tags"></div>
+    <div class="input-row">
+      <input class="spi" id="safe-name" placeholder="Food name" />
+      <input class="spi" id="safe-emoji" placeholder="Emoji" style="max-width:66px;text-align:center;" />
+      <button class="btn btn-green btn-sm" onclick="addFood('safe')">Add</button>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3>&#128309; Target Foods (new foods to explore)</h3>
+    <p>Step-by-step exploration missions. No pressure to eat - just explore! Use the Food Library to pick research-backed options.</p>
+    <div class="food-tags" id="target-tags"></div>
+    <div class="input-row">
+      <input class="spi" id="target-name" placeholder="Food name" />
+      <input class="spi" id="target-emoji" placeholder="Emoji" style="max-width:66px;text-align:center;" />
+      <button class="btn btn-cyan btn-sm" onclick="addFood('target')">Add</button>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="btn btn-purple btn-sm" onclick="openLibrary()">&#128218; Browse Food Library</button>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3>&#128121; Astronaut Profile</h3>
+    <div class="input-row">
+      <input class="spi" id="astro-name-in" placeholder="Astronaut name..." maxlength="20" />
+      <button class="btn btn-cyan btn-sm" onclick="saveName()">Save</button>
+    </div>
+    <div class="astro-row">
+      <span style="font-size:11px;color:var(--dim);font-weight:700;">Pick astronaut:</span>
+      <span class="ap" id="ap0" onclick="pickAstro(0,'&#x1F468;&#x200D;&#x1F680;')">&#x1F468;&#x200D;&#x1F680;</span>
+      <span class="ap" id="ap1" onclick="pickAstro(1,'&#x1F469;&#x200D;&#x1F680;')">&#x1F469;&#x200D;&#x1F680;</span>
+      <span class="ap" id="ap2" onclick="pickAstro(2,'&#x1F9D1;&#x200D;&#x1F680;')">&#x1F9D1;&#x200D;&#x1F680;</span>
+      <span class="ap" id="ap3" onclick="pickAstro(3,'&#x1F916;')">&#x1F916;</span>
+      <span class="ap" id="ap4" onclick="pickAstro(4,'&#x1F47E;')">&#x1F47E;</span>
+    </div>
+  </div>
+
+  <div class="settings-block">
+    <h3>&#128190; Save & Transfer Progress</h3>
+    <p>Want to play on another computer, laptop, or tablet? Export your save file here and import it on the other device so he keeps all his credits, custom rewards, and safe foods!</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-cyan btn-sm" onclick="exportSaveFile()">&#11015; Export Save File</button>
+      <button class="btn btn-purple btn-sm" onclick="document.getElementById('import-file-input').click()">&#11014; Import Save File</button>
+      <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="importSaveFile(event)"/>
+    </div>
+    <div id="transfer-status" style="margin-top:8px;font-size:11px;color:var(--green);font-weight:700;"></div>
+  </div>
+
+  <div class="settings-block">
+    <h3>&#128308; Danger Zone</h3>
+    <button class="btn btn-red btn-sm" onclick="resetAll()">Reset All Progress</button>
+    <p style="margin-top:7px;font-size:10px;color:rgba(231,76,60,.5);">Deletes all XP, credits, journal, math scores, and history. Food lists are kept.</p>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- Overlay -->
+<div id="overlay" onclick="closePopup()"></div>
+
+<!-- Step popup -->
+<div id="popup">
+  <span class="pop-icon" id="pop-icon"></span>
+  <div class="pop-title" id="pop-title">Step Complete!</div>
+  <div class="pop-xp" id="pop-xp">+25 XP</div>
+  <div class="pop-msg" id="pop-msg">Great job!</div>
+  <button class="btn btn-cyan" onclick="closePopup()">Continue Mission</button>
+</div>
+
+<!-- Chest popup -->
+<div id="chest-popup">
+  <span class="chest-anim">&#x1F381;</span>
+  <div class="chest-title">Reward Unlocked!</div>
+  <div class="chest-reward" id="chest-reward-name"></div>
+  <div class="chest-bal" id="chest-bal"></div>
+  <button class="btn btn-gold" onclick="closeChest()">Awesome!</button>
+</div>
+
+<!-- Level banner -->
+<div id="lvl-banner">&#x1F680; Level Up! Now Level <span id="lvl-num">2</span>!</div>
+
+<!-- Quick Math Break Modal (Pop-up from Mission) -->
+<div id="math-break-modal">
+  <div class="mbm-card">
+    <div style="font-size:11px;color:#d7bde2;font-weight:700;margin-bottom:6px;letter-spacing:1px;">&#9889; SHIELD CALIBRATION BREAK</div>
+    <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:12px;">Solve this to reset your brain!</div>
+    <div class="math-problem-box" style="margin-bottom:14px;">
+      <div class="math-category-tag" id="mbm-cat">EQUATION</div>
+      <div class="math-equation" id="mbm-eq">3x + 14 = 41</div>
+      <div class="math-hint" id="mbm-hint">Solve for x</div>
+    </div>
+    <div class="math-options-grid" id="mbm-options"></div>
+    <div id="mbm-feedback" style="min-height:20px;font-size:12px;font-weight:700;margin-bottom:12px;"></div>
+    <button class="btn btn-ghost btn-sm" onclick="closeMathBreak()">Return to Food Mission</button>
+  </div>
+</div>
+
+<!-- Food Library Modal -->
+<div id="lib-modal">
+  <div id="lib-inner">
+    <div class="lib-head">
+      <h2>&#128218; Food Explorer Library</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeLibrary()">&#x2715; Close</button>
+    </div>
+    <div class="lib-intro" id="lib-intro"></div>
+    <div id="lib-content"></div>
+  </div>
+</div>
+
+<!-- Add Reward Modal -->
+<div id="reward-modal" style="display:none;position:fixed;inset:0;z-index:112;overflow-y:auto;padding:20px;">
+  <div style="background:#0a1428;border:2px solid var(--gold);border-radius:16px;max-width:440px;margin:60px auto;padding:24px;box-shadow:0 0 40px rgba(241,196,15,.3);">
+    <h2 style="font-size:15px;color:var(--gold);margin-bottom:16px;">Add a Custom Reward</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input class="spi" id="r-icon-in" placeholder="Emoji icon (e.g. &#127918;)" style="text-align:center;font-size:20px;" maxlength="4"/>
+      <input class="spi" id="r-name-in" placeholder="Reward name (e.g. 30 min extra screen time)" />
+      <input class="spi" id="r-desc-in" placeholder="Description (optional)" />
+      <input class="spi" id="r-cost-in" placeholder="Credit cost (e.g. 50)" type="number" min="1" />
+    </div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-gold" onclick="saveReward()">Save Reward</button>
+      <button class="btn btn-ghost" onclick="closeAddReward()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════
+// SOUND ENGINE
+// ═══════════════════════════════
+let audioCtx = null;
+let muted = false;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, dur, vol, delay=0) {
+  if (muted) return;
+  try {
+    const c = getCtx();
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.connect(gain); gain.connect(c.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, c.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+    osc.start(c.currentTime + delay);
+    osc.stop(c.currentTime + delay + dur);
+  } catch(e) {}
+}
+
+function sndClick()   { playTone(600,'sine',.08,.15); }
+function sndSuccess() { [523,659,784,1047].forEach((f,i) => playTone(f,'sine',.3,.25,i*.1)); }
+function sndMathCorrect() { [659,880,1047].forEach((f,i) => playTone(f,'triangle',.25,.22,i*.08)); }
+function sndMathWrong() { playTone(240,'sawtooth',.25,.18); }
+function sndMathStreak() { [523,659,784,1047,1319,1568].forEach((f,i) => playTone(f,'sine',.35,.2,i*.06)); }
+function sndLevelUp() {
+  [523,659,784,1047,1319].forEach((f,i) => playTone(f,'triangle',.4,.35,i*.12));
+  setTimeout(() => [1047,1319,1568].forEach((f,i) => playTone(f,'sine',.5,.3,i*.1)), 700);
+}
+function sndChest() {
+  for (let i=0;i<10;i++) playTone(600+Math.random()*1400,'sine',.35,.18,i*.07);
+}
+function sndSkip()  { playTone(300,'sine',.2,.15); }
+function sndTick()  { playTone(800,'sine',.05,.12); }
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('mute-btn').innerHTML = muted ? '&#128263;' : '&#128266;';
+  if (!muted) sndClick();
+}
+
+// ═══════════════════════════════
+// DEFAULTS & STATE
+// ═══════════════════════════════
+const DEFAULTS = {
+  xp:0, level:1, credits:0, streak:0, lastPlayed:null,
+  astronaut:'\u{1F468}\u200D\u{1F680}', astronautName:'Astronaut',
+  mathDiff:'99', // 'adv' or '99'
+  mathSolvedCount:0,
+  mathHighScoreWarp:0,
+  mathHighScoreStreak:0,
+  safeFoods:[
+    {name:'Shredded Extra Sharp Cheddar', emoji:'\u{1F9C0}'},
+    {name:"Gordo's Cheese Dip & Chips",   emoji:'\u{1FAD9}'},
+    {name:'Milkshake',                    emoji:'\u{1F964}'},
+    {name:'Froot Loops',                  emoji:'\u{1F308}'},
+    {name:'Saltines',                     emoji:'\u{1F9C2}'},
+    {name:'Toll House Crackers',          emoji:'\u{1F36A}'},
+    {name:'Lance PB Crackers',            emoji:'\u{1F95C}'},
+    {name:'Pringles',                     emoji:'\u{1F954}'},
+    {name:"Welch's Gummies",              emoji:'\u{1F36C}'},
+    {name:'Goldfish',                     emoji:'\u{1F420}'},
+    {name:'OJ with Vitamin D',            emoji:'\u{1F34A}'},
+    {name:'Veggie Straws',                emoji:'\u{1F331}'},
+  ],
+  targetFoods:[],
+  journal:[],
+  achievements:{},
+  missionStats:{},
+  rewards:[],
+  rewardHistory:[],
+};
+
+const MASTER_KEY = 'food_galaxy_master_save';
+
+let S = loadState();
+let mission = null;
+
+function loadState() {
+  try {
+    let raw = localStorage.getItem(MASTER_KEY);
+    if (!raw) {
+      // Check legacy keys in order to recover any previously added foods or settings
+      const legacy = ['fge_v8', 'fge_v7', 'fge_v6', 'fge_v5', 'foodGalaxy_v3'];
+      for (const k of legacy) {
+        const val = localStorage.getItem(k);
+        if (val) {
+          try {
+            const p = JSON.parse(val);
+            if (p && (p.safeFoods || p.targetFoods || p.xp || p.credits)) {
+              raw = val;
+              break;
+            }
+          } catch(err) {}
+        }
+      }
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const merged = { ...DEFAULTS, ...parsed };
+      // Preserve safeFoods array
+      if (Array.isArray(parsed.safeFoods) && parsed.safeFoods.length > 0) {
+        merged.safeFoods = parsed.safeFoods;
+      }
+      // Preserve targetFoods array
+      if (Array.isArray(parsed.targetFoods)) {
+        merged.targetFoods = parsed.targetFoods;
+      }
+      // Preserve mathDiff calibration
+      if (parsed.mathDiff) {
+        merged.mathDiff = parsed.mathDiff;
+      }
+      // Preserve custom rewards (stripping old stock presets)
+      if (Array.isArray(parsed.rewards)) {
+        merged.rewards = parsed.rewards.filter(r => !['r1','r2','r3','r4','r5'].includes(r.id));
+      }
+      // Lock into master save
+      localStorage.setItem(MASTER_KEY, JSON.stringify(merged));
+      return merged;
+    }
+  } catch(e) {
+    console.warn("Storage load error:", e);
+  }
+  return { ...DEFAULTS };
+}
+
+function save() {
+  try {
+    localStorage.setItem(MASTER_KEY, JSON.stringify(S));
+  } catch(e) {
+    console.warn("Storage save error:", e);
+  }
+}
+
+// ═══════════════════════════════
+// STEPS
+// ═══════════════════════════════
+const STEPS = [
+  {id:'look',  label:'Look',      emoji:'\u{1F440}', xp:15, cr:5,
+   text: f=>`Look at the <strong>${f}</strong>. What shape is it? What color? Does it remind you of anything?`,
+   tip: "Astronaut Tip: Real scientists always observe before they experiment. You're already doing science!"},
+  {id:'smell', label:'Smell',     emoji:'\u{1F443}', xp:20, cr:8,
+   text: f=>`Hold the <strong>${f}</strong> near your nose and sniff. What does it smell like?`,
+   tip: "Astronaut Tip: Your nose sends signals to your brain - that's real neuroscience! You don't have to like the smell."},
+  {id:'touch', label:'Touch',     emoji:'\u270B',    xp:25, cr:10,
+   text: f=>`Touch the <strong>${f}</strong> with one finger. Is it smooth, bumpy, wet, or dry?`,
+   tip: "Astronaut Tip: Texture data logged! Your nervous system is processing information right now."},
+  {id:'lips',  label:'Lip Touch', emoji:'\u{1F444}', xp:35, cr:15,
+   text: f=>`Touch the <strong>${f}</strong> to your lips - just a quick touch. You do NOT have to put it in your mouth.`,
+   tip: "Astronaut Tip: This is a BIG deal. Use the 5-Second Math Distraction if you want to take your mind off it!"},
+  {id:'taste', label:'Taste',     emoji:'\u{1F445}', xp:50, cr:25,
+   text: f=>`Touch the <strong>${f}</strong> to your tongue - the tiniest lick. You don't have to eat it!`,
+   tip: "Astronaut Tip: This is LEGENDARY level bravery. Fire up the Math Distraction to keep your brain focused on logic!"},
+];
+
+// ═══════════════════════════════
+// XP / LEVELS
+// ═══════════════════════════════
+const XP_TABLE=[0,100,220,380,580,820,1100,1430,1810,2240,2720];
+function xpForLevel(n){return XP_TABLE[n-1]??n*150;}
+
+function gainXP(amt) {
+  const old=S.level; S.xp+=amt;
+  while(S.xp>=xpForLevel(S.level+1)){S.level++; if(S.level>old){sndLevelUp();flashLvlUp(S.level);}}
+  updateHUD(); save();
+}
+function flashLvlUp(n){
+  document.getElementById('lvl-num').textContent=n;
+  const b=document.getElementById('lvl-banner');
+  b.classList.add('show'); setTimeout(()=>b.classList.remove('show'),3200);
+}
+
+function updateHUD(){
+  document.getElementById('s-credits').textContent=S.credits;
+  document.getElementById('s-streak').textContent=S.streak;
+  document.getElementById('s-level').textContent=S.level;
+  document.getElementById('s-math-pts').textContent=S.mathSolvedCount;
+  document.getElementById('hud-astro').textContent=S.astronaut;
+  const cur=xpForLevel(S.level), nxt=xpForLevel(S.level+1);
+  const pct=Math.min(100,((S.xp-cur)/(nxt-cur))*100);
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-sub').textContent=`${S.xp-cur} / ${nxt-cur} XP`;
+
+  // Math badges update
+  if(document.getElementById('math-score-badge')) {
+    document.getElementById('math-score-badge').textContent=`${S.mathSolvedCount} problems solved`;
+    document.getElementById('math-credits-earned').textContent=`${S.credits} credits in bank`;
+    document.getElementById('math-high-warp').textContent=S.mathHighScoreWarp;
+    document.getElementById('math-high-streak').textContent=S.mathHighScoreStreak;
+  }
+}
+
+// ═══════════════════════════════
+// ACHIEVEMENTS
+// ═══════════════════════════════
+const ACHIEVEMENTS=[
+  {id:'look1',      icon:'\u{1F440}', name:'First Scout',         desc:'Completed your first Look step.',               ok:s=>vals(s).some(m=>m.best>=1)},
+  {id:'smell1',     icon:'\u{1F443}', name:'Scent Tracker',       desc:'Completed your first Smell step.',              ok:s=>vals(s).some(m=>m.best>=2)},
+  {id:'touch1',     icon:'\u270B',    name:'Brave Hands',         desc:'Completed your first Touch step.',              ok:s=>vals(s).some(m=>m.best>=3)},
+  {id:'lips1',      icon:'\u{1F444}', name:'Super Close!',        desc:'Completed your first Lip Touch step.',          ok:s=>vals(s).some(m=>m.best>=4)},
+  {id:'taste1',     icon:'\u{1F445}', name:'Legendary Taster',    desc:'Completed your first full Taste step!',         ok:s=>vals(s).some(m=>m.best>=5)},
+  {id:'five_foods', icon:'\u{1F5FA}', name:'Explorer',            desc:'Started missions on 5 different foods.',        ok:s=>vals(s).filter(m=>m.best>=1).length>=5},
+  {id:'three_full', icon:'\u{1F37D}', name:'Food Scientist',      desc:'Fully tasted 3 different foods.',               ok:s=>vals(s).filter(m=>m.best>=5).length>=3},
+  {id:'protein',    icon:'\u{1F4AA}', name:'Protein Pioneer',     desc:'Completed any step on a protein food.',         ok:s=>s.journal.some(j=>j.protein)},
+  {id:'math_whiz',  icon:'\u{1F9EE}', name:'Math Whiz',           desc:'Solved 10+ high-level math challenges.',        ok:s=>s.mathSolvedCount>=10},
+  {id:'math_streak',icon:'\u{1F525}', name:'Quantum Velocity',    desc:'Reached a 5-question math streak.',             ok:s=>s.mathHighScoreStreak>=5},
+  {id:'math_warp',  icon:'\u{26A1}',  name:'Warp Speed 8',        desc:'Solved 8+ math problems in a 60-sec drill.',   ok:s=>s.mathHighScoreWarp>=8},
+  {id:'level5',     icon:'\u{1F680}', name:'Rocket Pilot',        desc:'Reached Level 5.',                              ok:s=>s.level>=5},
+  {id:'cred100',    icon:'\u{1F4B0}', name:'Loaded',              desc:'Earned 100 total Space Credits.',               ok:s=>s.credits>=100},
+  {id:'reward1',    icon:'\u{1F381}', name:'First Reward!',       desc:'Redeemed your first reward from the chest.',    ok:s=>s.rewardHistory&&s.rewardHistory.length>=1},
+];
+function vals(s){return Object.values(s.missionStats);}
+
+function checkAchs(){
+  ACHIEVEMENTS.forEach(a=>{if(!S.achievements[a.id]&&a.ok(S))S.achievements[a.id]=true;});
+  save(); renderAchs();
+}
+function renderAchs(){
+  const count=ACHIEVEMENTS.filter(a=>S.achievements[a.id]).length;
+  document.getElementById('ach-badge').textContent=`${count} / ${ACHIEVEMENTS.length} earned`;
+  document.getElementById('ach-grid').innerHTML=ACHIEVEMENTS.map(a=>{
+    const e=!!S.achievements[a.id];
+    return `<div class="ach-card ${e?'earned':'locked-ach'}">
+      <div class="ach-icon">${a.icon}</div>
+      <div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════
+// PROCEDURAL MATH, PYTHON & LOGIC BRAIN ENGINE
+// ═══════════════════════════════
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// 1. Math Generator (Calibrated to S.mathDiff)
+function genMathProblem(type=null) {
+  const isMaster = (S.mathDiff !== 'adv');
+  const types = type ? [type] : ['algebra', 'powers', 'sequence', 'mental', 'number_theory'];
+  const chosenType = types[Math.floor(Math.random() * types.length)];
+
+  let cat = '', eq = '', hint = '', ans = 0, distractors = [];
+
+  if (chosenType === 'algebra') {
+    cat = '🧮 PRE-ALGEBRA';
+    const sub = isMaster ? Math.floor(Math.random() * 4) : Math.floor(Math.random() * 2);
+    if (sub === 0) {
+      // ax + b = c
+      const a = isMaster ? [4, 5, 6, 7, 8][Math.floor(Math.random()*5)] : [2, 3, 4][Math.floor(Math.random()*3)];
+      const x = Math.floor(Math.random() * 10) + 3;
+      const b = Math.floor(Math.random() * 20) + 5;
+      const c = a * x + b;
+      eq = `${a}x + ${b} = ${c}`;
+      hint = 'Solve for x';
+      ans = x;
+    } else if (sub === 1) {
+      // ax - b = c
+      const a = isMaster ? [4, 5, 7, 9][Math.floor(Math.random()*4)] : [2, 3, 5][Math.floor(Math.random()*3)];
+      const x = Math.floor(Math.random() * 9) + 4;
+      const b = Math.floor(Math.random() * 20) + 6;
+      const c = a * x - b;
+      eq = `${a}x - ${b} = ${c}`;
+      hint = 'Solve for x';
+      ans = x;
+    } else if (sub === 2) {
+      // a(x - b) = c
+      const a = [3, 4, 5][Math.floor(Math.random()*3)];
+      const x = Math.floor(Math.random() * 8) + 6;
+      const b = Math.floor(Math.random() * 4) + 1;
+      const c = a * (x - b);
+      eq = `${a}(x - ${b}) = ${c}`;
+      hint = 'Distribute or divide first';
+      ans = x;
+    } else {
+      // ax + b = cx + d
+      const cCoeff = 2;
+      const aCoeff = cCoeff + [2, 3][Math.floor(Math.random()*2)];
+      const x = Math.floor(Math.random() * 7) + 3;
+      const d = 36;
+      const b = (cCoeff * x + d) - (aCoeff * x);
+      eq = `${aCoeff}x ${b >= 0 ? '+ ' + b : '- ' + Math.abs(b)} = ${cCoeff}x + ${d}`;
+      hint = 'Variables on both sides';
+      ans = x;
+    }
+    distractors = [ans - 1, ans + 1, ans + 2, Math.max(1, ans - 2), ans * 2].filter(v => v !== ans);
+
+  } else if (chosenType === 'powers') {
+    cat = '⚡ EXPONENTS & ROOTS';
+    const sub = isMaster ? Math.floor(Math.random() * 4) : Math.floor(Math.random() * 2);
+    if (sub === 0) {
+      const perfects = isMaster ? [144, 169, 196, 225, 256, 289] : [64, 81, 100, 121, 144];
+      const roots    = isMaster ? [ 12,  13,  14,  15,  16,  17] : [ 8,  9,  10,  11,  12];
+      const idx = Math.floor(Math.random() * perfects.length);
+      const k = Math.floor(Math.random() * 12) + 3;
+      eq = `\u221A${perfects[idx]} + ${k}`;
+      hint = 'Square root';
+      ans = roots[idx] + k;
+    } else if (sub === 1) {
+      const n = isMaster ? [5, 6, 7][Math.floor(Math.random()*3)] : [3, 4, 5][Math.floor(Math.random()*3)];
+      const p = Math.pow(2, n);
+      const k = Math.floor(Math.random() * 15) + 3;
+      eq = `2^${n} - ${k}`;
+      hint = 'Powers of 2';
+      ans = p - k;
+    } else if (sub === 2) {
+      const k = Math.floor(Math.random() * 25) + 10;
+      eq = `3^4 - ${k}`;
+      hint = '3^4 = 81';
+      ans = 81 - k;
+    } else {
+      const k = Math.floor(Math.random() * 35) + 15;
+      eq = `5^3 - ${k}`;
+      hint = '5^3 = 125';
+      ans = 125 - k;
+    }
+    distractors = [ans - 2, ans + 2, ans + 10, Math.max(1, ans - 10), ans + 1];
+
+  } else if (chosenType === 'sequence') {
+    cat = '🔍 PATTERN DECODER';
+    const sub = isMaster ? Math.floor(Math.random() * 4) : 0;
+    if (sub === 0) {
+      // Linear or arithmetic step
+      const step = Math.floor(Math.random() * 5) + 4;
+      const start = Math.floor(Math.random() * 10) + 2;
+      const seq = [start, start + step, start + step * 2, start + step * 3];
+      ans = start + step * 4;
+      eq = `${seq.join(', ')}, ?`;
+      hint = 'Find the step';
+    } else if (sub === 1) {
+      // 2x + 1
+      let curr = 3;
+      const seq = [curr];
+      for (let i = 0; i < 4; i++) { curr = curr * 2 + 1; seq.push(curr); }
+      ans = seq.pop();
+      eq = `${seq.join(', ')}, ?`;
+      hint = 'Multiply by 2 then add 1';
+    } else if (sub === 2) {
+      // Primes
+      const primes = [7, 11, 13, 17, 19, 23, 29, 31, 37];
+      const start = Math.floor(Math.random() * 4);
+      const seq = primes.slice(start, start + 5);
+      ans = seq.pop();
+      eq = `${seq.join(', ')}, ?`;
+      hint = 'Prime number leap';
+    } else {
+      // Cubes
+      eq = `1, 8, 27, 64, ?`;
+      hint = 'Cubes: n^3 (5^3)';
+      ans = 125;
+    }
+    distractors = [ans - 4, ans + 4, ans + 10, ans - 8, ans + 6];
+
+  } else if (chosenType === 'number_theory') {
+    cat = '🪐 NUMBER THEORY';
+    const sub = Math.floor(Math.random() * 3);
+    if (sub === 0) {
+      const d = [6, 7, 8, 9][Math.floor(Math.random()*4)];
+      const q = Math.floor(Math.random() * 12) + 10;
+      const rem = Math.floor(Math.random() * (d - 1)) + 1;
+      const N = q * d + rem;
+      eq = `Remainder of ${N} \u00F7 ${d}`;
+      hint = 'Modulo / division';
+      ans = rem;
+      distractors = [0, 1, 2, 3, 4, 5].filter(v => v !== ans);
+    } else if (sub === 1) {
+      const pairs = [{a:36, b:48, g:12}, {a:42, b:56, g:14}, {a:54, b:72, g:18}, {a:30, b:75, g:15}];
+      const p = pairs[Math.floor(Math.random()*pairs.length)];
+      eq = `GCF of ${p.a} and ${p.b}`;
+      hint = 'Greatest Common Factor';
+      ans = p.g;
+      distractors = [ans / 2, ans + 2, 6, 8, 9].filter(v => v !== ans);
+    } else {
+      const pairs = [{a:6, b:8, l:24}, {a:4, b:9, l:36}, {a:8, b:12, l:24}, {a:12, b:15, l:60}];
+      const p = pairs[Math.floor(Math.random()*pairs.length)];
+      eq = `LCM of ${p.a} and ${p.b}`;
+      hint = 'Least Common Multiple';
+      ans = p.l;
+      distractors = [p.a * p.b, ans - 6, ans + 12].filter(v => v !== ans);
+    }
+
+  } else {
+    // Mental arithmetic
+    cat = '🧠 MENTAL MATH';
+    const sub = Math.floor(Math.random() * 2);
+    if (sub === 0) {
+      const pctTrios = [{p:15, n:120, a:18}, {p:15, n:160, a:24}, {p:25, n:84, a:21}, {p:40, n:150, a:60}];
+      const t = pctTrios[Math.floor(Math.random()*pctTrios.length)];
+      eq = `${t.p}% of ${t.n}`;
+      hint = 'Percentage trick';
+      ans = t.a;
+    } else {
+      const a = [14, 16, 18][Math.floor(Math.random()*3)];
+      const b = [6, 7, 8][Math.floor(Math.random()*3)];
+      const c = Math.floor(Math.random() * 20) + 10;
+      eq = `(${a} \u00D7 ${b}) - ${c}`;
+      hint = 'Order of operations';
+      ans = a * b - c;
+    }
+    distractors = [ans + 10, ans - 10, ans + 2, ans - 2];
+  }
+
+  return {
+    cat,
+    eq,
+    hint,
+    ans: String(ans),
+    distractors: distractors.map(String),
+    isCode: false
+  };
+}
+
+// 2. Python Beginner Generator (Text-Based Game Theme)
+function genPythonProblem() {
+  const templates = [
+    // RPG Health / Damage
+    () => {
+      const hp = [20, 25, 30][Math.floor(Math.random()*3)];
+      const change = [4, 6, 8, 10][Math.floor(Math.random()*4)];
+      const isHeal = Math.random() > 0.5;
+      const code = isHeal 
+        ? `hp = ${hp}\nhp += ${change}\nprint(hp)`
+        : `hp = ${hp}\nhp -= ${change}\nprint(hp)`;
+      const ans = isHeal ? (hp + change) : (hp - change);
+      return {
+        cat: '🐍 PYTHON RPG CODE',
+        eq: code,
+        hint: 'What does this print?',
+        ans: String(ans),
+        distractors: [String(hp), String(ans + 2), String(Math.max(1, ans - 4)), String(ans + 10)]
+      };
+    },
+    // Inventory List Indexing
+    () => {
+      const items = [
+        ['"sword"', '"shield"', '"potion"'],
+        ['"key"', '"torch"', '"gem"'],
+        ['"dagger"', '"bow"', '"armor"']
+      ][Math.floor(Math.random()*3)];
+      const idx = [0, 1, 2][Math.floor(Math.random()*3)];
+      const code = `inv = [${items.join(', ')}]\nprint(inv[${idx}])`;
+      const ans = items[idx];
+      const distractors = items.filter(it => it !== ans);
+      distractors.push('"gold"', 'None');
+      return {
+        cat: '🐍 PYTHON INVENTORY',
+        eq: code,
+        hint: 'Remember Python index starts at 0!',
+        ans: ans,
+        distractors: distractors
+      };
+    },
+    // String Indexing
+    () => {
+      const words = ['"DRAGON"', '"WIZARD"', '"KNIGHT"'];
+      const w = words[Math.floor(Math.random()*words.length)];
+      const clean = w.replace(/"/g, '');
+      const sub = Math.random() > 0.5 ? 0 : 1;
+      const code = sub === 0 ? `boss = ${w}\nprint(boss[0])` : `boss = ${w}\nprint(boss[-1])`;
+      const ans = sub === 0 ? `"${clean[0]}"` : `"${clean[clean.length-1]}"`;
+      const distractors = [`"${clean[1]}"`, `"${clean[2]}"`, `"${clean[0]}"`, `"${clean[clean.length-1]}"`].filter(d => d !== ans);
+      distractors.push('None');
+      return {
+        cat: '🐍 PYTHON STRINGS',
+        eq: code,
+        hint: sub === 0 ? 'First character [0]' : 'Last character [-1]',
+        ans: ans,
+        distractors: distractors
+      };
+    },
+    // len() Function
+    () => {
+      const arr = ['"potion"', '"sword"', '"gem"', '"shield"'];
+      const sliceCount = [2, 3, 4][Math.floor(Math.random()*3)];
+      const active = arr.slice(0, sliceCount);
+      const code = `loot = [${active.join(', ')}]\nprint(len(loot))`;
+      const ans = String(sliceCount);
+      return {
+        cat: '🐍 PYTHON FUNCTIONS',
+        eq: code,
+        hint: 'len() returns count of items',
+        ans: ans,
+        distractors: [String(sliceCount - 1), String(sliceCount + 1), String(sliceCount * 2)]
+      };
+    },
+    // Conditionals / Booleans
+    () => {
+      const hasKey = Math.random() > 0.5;
+      const code = `has_key = ${hasKey ? 'True' : 'False'}\nif has_key:\n  print("OPEN")\nelse:\n  print("LOCKED")`;
+      const ans = hasKey ? '"OPEN"' : '"LOCKED"';
+      return {
+        cat: '🐍 PYTHON IF / ELSE',
+        eq: code,
+        hint: 'Conditional check',
+        ans: ans,
+        distractors: [hasKey ? '"LOCKED"' : '"OPEN"', '"ERROR"', 'True', 'False']
+      };
+    },
+    // Loop Accumulator
+    () => {
+      const times = [3, 4, 5][Math.floor(Math.random()*3)];
+      const add = [2, 3][Math.floor(Math.random()*2)];
+      const code = `gold = 0\nfor i in range(${times}):\n  gold += ${add}\nprint(gold)`;
+      const ans = String(times * add);
+      return {
+        cat: '🐍 PYTHON FOR LOOP',
+        eq: code,
+        hint: `Loops ${times} times`,
+        ans: ans,
+        distractors: [String(times), String(add), String((times + 1) * add)]
+      };
+    },
+    // f-strings
+    () => {
+      const names = ['"Ace"', '"Hero"', '"Nova"'];
+      const n = names[Math.floor(Math.random()*names.length)];
+      const clean = n.replace(/"/g, '');
+      const code = `player = ${n}\nprint(f"Level up, {player}!")`;
+      const ans = `"Level up, ${clean}!"`;
+      return {
+        cat: '🐍 PYTHON F-STRINGS',
+        eq: code,
+        hint: 'f-string injection',
+        ans: ans,
+        distractors: [`"Level up, player!"`, `"{player}!"`, `"Level up, {clean}!"`]
+      };
+    }
+  ];
+  const t = templates[Math.floor(Math.random()*templates.length)];
+  const p = t();
+  p.isCode = true;
+  return p;
+}
+
+// 3. Logic & Cipher Generator
+function genLogicPuzzle() {
+  const puzzles = [
+    () => {
+      const binaries = [{b:'1010', d:10}, {b:'1100', d:12}, {b:'1111', d:15}, {b:'0111', d:7}, {b:'1001', d:9}, {b:'10001', d:17}];
+      const p = binaries[Math.floor(Math.random()*binaries.length)];
+      return {
+        cat: '🧩 BINARY SYSTEM',
+        eq: `Binary ${p.b} in base 10 = ?`,
+        hint: 'Powers of 2: 16, 8, 4, 2, 1',
+        ans: String(p.d),
+        distractors: [String(p.d + 1), String(p.d - 2), String(p.d + 3)],
+        isCode: false
+      };
+    },
+    () => {
+      const ciphers = [
+        {in:'KHOOR', out:'HELLO', shift:'-3'},
+        {in:'IBM', out:'HAL', shift:'-1'},
+        {in:'CODE', out:'DPEF', shift:'+1'},
+        {in:'MATH', out:'NBUI', shift:'+1'}
+      ];
+      const c = ciphers[Math.floor(Math.random()*ciphers.length)];
+      return {
+        cat: '📡 ALIEN CIPHER',
+        eq: `Shift cipher (${c.shift}): ${c.in} \u2192 ?`,
+        hint: 'Letter shift in the alphabet',
+        ans: c.out,
+        distractors: ['GAME', 'STAR', 'BYTE', 'DATA'].filter(w => w !== c.out).slice(0,3),
+        isCode: false
+      };
+    },
+    () => {
+      const riddles = [
+        {
+          q: "A spaceship has 4 airlocks. Each has 3 pressure valves. How many valves total?",
+          ans: "12 valves",
+          d: ["7 valves", "16 valves", "9 valves"]
+        },
+        {
+          q: "Light speed is 300,000 km/s. How far does a laser travel in 4 seconds?",
+          ans: "1,200,000 km",
+          d: ["600,000 km", "300,000 km", "900,000 km"]
+        },
+        {
+          q: "Planet Kepler has a 28-hour day. How many hours in a quarter-day?",
+          ans: "7 hours",
+          d: ["14 hours", "4 hours", "8 hours"]
+        }
+      ];
+      const r = riddles[Math.floor(Math.random()*riddles.length)];
+      return {
+        cat: '🧠 SPACE RIDDLE',
+        eq: r.q,
+        hint: 'Careful logic',
+        ans: r.ans,
+        distractors: r.d,
+        isCode: false
+      };
+    }
+  ];
+  const p = puzzles[Math.floor(Math.random()*puzzles.length)];
+  return p();
+}
+
+// 4. Master Brain Puzzle Dispatcher
+function genBrainPuzzle(mode=null) {
+  let chosen = mode;
+  if (!chosen || chosen === 'all') {
+    const r = Math.random();
+    if (r < 0.40) chosen = 'math';
+    else if (r < 0.75) chosen = 'python';
+    else chosen = 'logic';
+  }
+
+  let problem;
+  if (chosen === 'python') {
+    problem = genPythonProblem();
+  } else if (chosen === 'logic') {
+    problem = genLogicPuzzle();
+  } else {
+    problem = genMathProblem();
+  }
+
+  const validDistractors = [...new Set(problem.distractors)]
+    .filter(d => String(d) !== String(problem.ans))
+    .slice(0, 3);
+  while (validDistractors.length < 3) {
+    validDistractors.push("None of these");
+  }
+
+  const choices = [problem.ans, ...validDistractors].sort(() => Math.random() - 0.5);
+
+  return {
+    cat: problem.cat,
+    eq: problem.eq,
+    hint: problem.hint,
+    ans: String(problem.ans),
+    choices: choices.map(String),
+    isCode: !!problem.isCode
+  };
+}
+
+// ═══════════════════════════════
+// COSMIC BRAIN ARENA STATE
+// ═══════════════════════════════
+let mathMode = 'warp';
+let mathTimer = null;
+let mathTimeLeft = 60;
+let mathScore = 0;
+let mathStreak = 0;
+let curProblem = null;
+
+function startMathMode(mode) {
+  mathMode = mode;
+  mathScore = 0;
+  mathStreak = 0;
+  document.getElementById('math-modes-grid').style.display = 'none';
+  const arena = document.getElementById('math-arena');
+  arena.classList.add('active');
+
+  const timerStat = document.getElementById('arena-timer-stat');
+  if (mode === 'warp') {
+    timerStat.style.display = 'block';
+    mathTimeLeft = 60;
+    document.getElementById('arena-time').textContent = mathTimeLeft;
+    if (mathTimer) clearInterval(mathTimer);
+    mathTimer = setInterval(() => {
+      mathTimeLeft--;
+      document.getElementById('arena-time').textContent = mathTimeLeft;
+      if (mathTimeLeft <= 10 && mathTimeLeft > 0) sndTick();
+      if (mathTimeLeft <= 0) {
+        clearInterval(mathTimer);
+        endWarpRound();
+      }
+    }, 1000);
+  } else {
+    timerStat.style.display = 'none';
+    if (mathTimer) clearInterval(mathTimer);
+  }
+
+  updateArenaStats();
+  nextArenaProblem();
+}
+
+function exitMathArena() {
+  if (mathTimer) clearInterval(mathTimer);
+  document.getElementById('math-arena').classList.remove('active');
+  document.getElementById('math-modes-grid').style.display = 'grid';
+  updateHUD();
+}
+
+function updateArenaStats() {
+  document.getElementById('arena-score').textContent = mathScore;
+  document.getElementById('arena-streak').textContent = mathStreak;
+  const mult = mathStreak >= 10 ? '5x' : mathStreak >= 5 ? '3x' : mathStreak >= 3 ? '2x' : '1x';
+  document.getElementById('arena-mult').textContent = mult;
+}
+
+function nextArenaProblem() {
+  document.getElementById('arena-feedback').textContent = '';
+  document.getElementById('arena-feedback').className = 'math-feedback';
+
+  let reqMode = 'all';
+  if (mathMode === 'python') reqMode = 'python';
+  else if (mathMode === 'puzzles') reqMode = 'logic';
+  else if (mathMode === 'streak') reqMode = 'all';
+  else reqMode = 'all'; // warp is mixed!
+
+  curProblem = genBrainPuzzle(reqMode);
+
+  document.getElementById('arena-cat').textContent = curProblem.cat;
+  const eqEl = document.getElementById('arena-equation');
+  eqEl.textContent = curProblem.eq;
+  if (curProblem.isCode) eqEl.classList.add('is-code-snippet');
+  else eqEl.classList.remove('is-code-snippet');
+
+  document.getElementById('arena-hint').textContent = curProblem.hint;
+
+  const optGrid = document.getElementById('arena-options');
+  optGrid.innerHTML = curProblem.choices.map((c, i) => `
+    <button class="math-opt-btn" onclick="submitArenaAnswer(${i}, this)">${escapeHtml(c)}</button>
+  `).join('');
+}
+
+function submitArenaAnswer(choiceIdx, btn) {
+  const chosenVal = curProblem.choices[choiceIdx];
+  if (chosenVal === curProblem.ans) {
+    btn.classList.add('correct');
+    sndMathCorrect();
+    mathScore++;
+    mathStreak++;
+    S.mathSolvedCount++;
+
+    const multNum = mathStreak >= 10 ? 5 : mathStreak >= 5 ? 3 : mathStreak >= 3 ? 2 : 1;
+    const credGain = (mathMode === 'puzzles' ? 5 : mathMode === 'python' ? 2 : 1) * multNum;
+    S.credits += credGain;
+    gainXP(15 * multNum);
+
+    if (mathStreak > S.mathHighScoreStreak) S.mathHighScoreStreak = mathStreak;
+
+    if (mathStreak === 3 || mathStreak === 5 || mathStreak === 10) {
+      sndMathStreak();
+      spawnParticles('\u{26A1}');
+    }
+
+    document.getElementById('arena-feedback').className = 'math-feedback good';
+    document.getElementById('arena-feedback').textContent = `\u2714 CORRECT! +${credGain} Credits (Streak ${mathStreak}x)`;
+    updateArenaStats();
+    save(); checkAchs(); updateHUD();
+
+    setTimeout(() => { if (document.getElementById('math-arena').classList.contains('active')) nextArenaProblem(); }, 550);
+  } else {
+    btn.classList.add('wrong');
+    sndMathWrong();
+    mathStreak = 0;
+    updateArenaStats();
+    document.getElementById('arena-feedback').className = 'math-feedback bad';
+    document.getElementById('arena-feedback').textContent = `Answer was: ${curProblem.ans}. Keep going!`;
+    setTimeout(() => { if (document.getElementById('math-arena').classList.contains('active')) nextArenaProblem(); }, 1200);
+  }
+}
+
+function endWarpRound() {
+  sndLevelUp();
+  if (mathScore > S.mathHighScoreWarp) S.mathHighScoreWarp = mathScore;
+  save(); checkAchs(); updateHUD();
+  alert(`\u23F1\uFE0F TIME'S UP! You solved ${mathScore} Brain Lab puzzles! Credits saved.`);
+  exitMathArena();
+}
+
+// ═══════════════════════════════
+// IN-MISSION BRAIN BREAK MODAL
+// ═══════════════════════════════
+let mbmProblem = null;
+
+function launchInMissionBrainBreak() {
+  mbmProblem = genBrainPuzzle('all');
+  document.getElementById('mbm-cat').textContent = mbmProblem.cat;
+  const eqEl = document.getElementById('mbm-eq');
+  eqEl.textContent = mbmProblem.eq;
+  if (mbmProblem.isCode) eqEl.classList.add('is-code-snippet');
+  else eqEl.classList.remove('is-code-snippet');
+
+  document.getElementById('mbm-hint').textContent = mbmProblem.hint;
+  document.getElementById('mbm-feedback').textContent = '';
+
+  document.getElementById('mbm-options').innerHTML = mbmProblem.choices.map((c, i) => `
+    <button class="math-opt-btn" onclick="submitMathBreakAnswer(${i}, this)">${escapeHtml(c)}</button>
+  `).join('');
+
+  document.getElementById('math-break-modal').classList.add('show');
+  sndClick();
+}
+
+function submitMathBreakAnswer(choiceIdx, btn) {
+  const chosenVal = mbmProblem.choices[choiceIdx];
+  if (chosenVal === mbmProblem.ans) {
+    btn.classList.add('correct');
+    sndMathCorrect();
+    S.credits += 3;
+    gainXP(20);
+    S.mathSolvedCount++;
+    save(); checkAchs(); updateHUD();
+    document.getElementById('mbm-feedback').style.color = 'var(--green)';
+    document.getElementById('mbm-feedback').textContent = '\u2714 Awesome job! Shield powered up. +3 Credits!';
+    setTimeout(() => closeMathBreak(), 800);
+  } else {
+    btn.classList.add('wrong');
+    sndMathWrong();
+    document.getElementById('mbm-feedback').style.color = 'var(--orange)';
+    document.getElementById('mbm-feedback').textContent = `Correct was ${mbmProblem.ans}. Brain refreshed!`;
+    setTimeout(() => closeMathBreak(), 1200);
+  }
+}
+
+function closeMathBreak() {
+  document.getElementById('math-break-modal').classList.remove('show');
+}
+
+// ═══════════════════════════════
+// 5-SECOND BRAIN DISTRACTION TOUCH
+// ═══════════════════════════════
+let distractTimerId = null;
+let distractProblem = null;
+
+function startTimedDistraction() {
+  const card = document.getElementById('distraction-card');
+  card.classList.add('active');
+  distractProblem = genBrainPuzzle('all');
+
+  const eqEl = document.getElementById('distract-eq');
+  eqEl.textContent = distractProblem.eq;
+  if (distractProblem.isCode) eqEl.classList.add('is-code-snippet');
+  else eqEl.classList.remove('is-code-snippet');
+
+  let seconds = 5;
+  document.getElementById('distract-timer').textContent = seconds;
+  document.getElementById('distract-status').innerHTML = '&#129504; Hold food to lips/tongue! Solving in:';
+
+  document.getElementById('distract-options').innerHTML = distractProblem.choices.map((c, i) => `
+    <button class="math-opt-btn" onclick="submitDistractionAnswer(${i}, this)">${escapeHtml(c)}</button>
+  `).join('');
+
+  if (distractTimerId) clearInterval(distractTimerId);
+  distractTimerId = setInterval(() => {
+    seconds--;
+    document.getElementById('distract-timer').textContent = seconds;
+    sndTick();
+    if (seconds <= 0) {
+      clearInterval(distractTimerId);
+      document.getElementById('distract-timer').textContent = '\u2714 DING!';
+      document.getElementById('distract-status').innerHTML = '&#127881; 5 Seconds Done! Now submit your answer:';
+      sndSuccess();
+    }
+  }, 1000);
+}
+
+function submitDistractionAnswer(choiceIdx, btn) {
+  const chosenVal = distractProblem.choices[choiceIdx];
+  if (chosenVal === distractProblem.ans) {
+    btn.classList.add('correct');
+    sndMathStreak();
+    S.credits += 8;
+    gainXP(35);
+    S.mathSolvedCount++;
+    save(); checkAchs(); updateHUD();
+    spawnParticles('\u{26A1}');
+    setTimeout(() => {
+      document.getElementById('distraction-card').classList.remove('active');
+      completeStep();
+    }, 700);
+  } else {
+    btn.classList.add('wrong');
+    sndMathWrong();
+    setTimeout(() => {
+      document.getElementById('distraction-card').classList.remove('active');
+      completeStep();
+    }, 1000);
+  }
+}
+
+function setMathDiff(d) {
+  S.mathDiff = d;
+  save();
+  updateMathDiffUI();
+  sndClick();
+}
+
+function updateMathDiffUI() {
+  const adv = document.getElementById('m-diff-adv');
+  const m99 = document.getElementById('m-diff-99');
+  if (adv && m99) {
+    const isAdv = (S.mathDiff === 'adv');
+    adv.style.borderColor = isAdv ? 'var(--cyan)' : 'transparent';
+    adv.style.background = isAdv ? 'rgba(0,212,232,.3)' : 'rgba(155,89,182,.15)';
+    adv.style.color = isAdv ? 'var(--cyan)' : 'var(--dim)';
+
+    m99.style.borderColor = !isAdv ? 'var(--gold)' : 'transparent';
+    m99.style.background = !isAdv ? 'rgba(241,196,15,.3)' : 'rgba(241,196,15,.1)';
+    m99.style.color = !isAdv ? 'var(--gold)' : 'var(--dim)';
+  }
+}
+
+// ═══════════════════════════════
+// GALAXY
+// ═══════════════════════════════
+function buildGalaxy(){
+  const grid=document.getElementById('galaxy-grid');
+  grid.innerHTML='';
+  S.safeFoods.forEach(f=>grid.appendChild(mkCard(f,'safe',false,'Practice Zone')));
+  const minLvls=[1,2,3,4];
+  S.targetFoods.forEach((f,i)=>{
+    const ml=minLvls[Math.min(i,minLvls.length-1)];
+    grid.appendChild(mkCard(f,'target',S.level<ml,'Explore Zone',ml));
+  });
+  const add=document.createElement('div');
+  add.className='planet-card add-card';
+  add.innerHTML=`<span class="card-emoji">&#10133;</span><div class="card-name">Add a New Food</div><div style="font-size:11px;color:var(--dim)">Go to Setup or browse the Food Library</div>`;
+  add.onclick=()=>showPanel('settings');
+  grid.appendChild(add);
+  const done=vals(S).filter(m=>m.best>=5).length;
+  document.getElementById('missions-badge').textContent=`${done} complete`;
+}
+
+function mkCard(food,type,locked,zone,minLvl){
+  const card=document.createElement('div');
+  card.className='planet-card'+(locked?' locked':'');
+  const stat=S.missionStats[food.name]||{best:0};
+  const best=Math.min(stat.best,STEPS.length);
+  const stars='\u2B50'.repeat(best)+'\u2606'.repeat(STEPS.length-best);
+  if(food.protein) card.innerHTML+=`<div class="protein-badge">&#x1F4AA; Protein</div>`;
+  card.innerHTML+=`
+    ${locked?`<div class="card-lock">\u{1F512}</div>`:''}
+    <span class="card-emoji">${food.emoji||'\u{1F37D}'}</span>
+    ${zone?`<div class="card-zone">${zone}</div>`:''}
+    <div class="card-name">${food.name}</div>
+    ${best>0?`<div class="card-stars">${stars}</div>`:locked?`<div class="card-unlock">Unlocks at Level ${minLvl}</div>`:`<div class="card-action">Tap to start mission</div>`}
+  `;
+  if(!locked) card.onclick=()=>{sndClick();startMission(food,type==='safe');};
+  return card;
+}
+
+// ═══════════════════════════════
+// MISSION
+// ═══════════════════════════════
+function startMission(food,isSafe){
+  mission={food,stepIndex:0,isSafe};
+  renderMission(); showPanel('mission');
+}
+
+function renderMission(){
+  const {food,stepIndex}=mission;
+  const step=STEPS[stepIndex];
+  document.getElementById('mission-heading').textContent=`Mission: ${food.name}`;
+  document.getElementById('mission-counter').textContent=`Step ${stepIndex+1} of ${STEPS.length}`;
+  document.getElementById('food-big-emoji').textContent=food.emoji||'\u{1F37D}';
+  document.getElementById('food-big-name').textContent=food.name;
+  document.getElementById('food-big-type').textContent=mission.isSafe?'Safe Food Practice':'Exploration Mission';
+  document.getElementById('food-why').textContent=food.why||'';
+
+  document.getElementById('steps-row').innerHTML=STEPS.map((s,i)=>{
+    const done=i<stepIndex,active=i===stepIndex;
+    return `<div class="step-node">
+      <div class="step-dot ${done?'done':active?'active':''}">${done?'\u2705':s.emoji}</div>
+      <div class="step-name ${done?'done':active?'active':''}">${s.label}</div>
+      <div class="step-pts">+${s.xp} XP</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('ch-label').textContent=`Step ${stepIndex+1} - ${step.label}`;
+  document.getElementById('ch-text').innerHTML=step.text(food.name);
+  document.getElementById('ch-tip').textContent=step.tip;
+  document.getElementById('step-reward').textContent=`(+${step.xp} XP, +${step.cr} Credits)`;
+
+  // Hide any lingering distraction card
+  document.getElementById('distraction-card').classList.remove('active');
+
+  // Highlight 5-Second Math Distraction for steps 4 & 5 (Lips and Taste)
+  const distBtn = document.getElementById('btn-timed-distraction');
+  if (stepIndex >= 3) {
+    distBtn.style.display = 'inline-block';
+    distBtn.innerHTML = `&#127919; 5-Second Math Distraction ${step.label} (+Bonus XP)`;
+  } else {
+    distBtn.style.display = 'inline-block';
+    distBtn.innerHTML = `&#127919; 5-Second Math Distraction Touch`;
+  }
+}
+
+function completeStep(){
+  const {food,stepIndex}=mission;
+  const step=STEPS[stepIndex];
+  if(!S.missionStats[food.name]) S.missionStats[food.name]={best:0};
+  S.missionStats[food.name].best=Math.max(S.missionStats[food.name].best,stepIndex+1);
+  const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const ji=S.journal.findIndex(j=>j.name===food.name);
+  const entry={name:food.name,emoji:food.emoji||'\u{1F37D}',best:stepIndex+1,date:today,isSafe:mission.isSafe,protein:!!food.protein};
+  if(ji>=0) S.journal[ji]=entry; else S.journal.unshift(entry);
+  S.credits+=step.cr;
+  gainXP(step.xp); checkAchs();
+  spawnParticles(step.emoji);
+  sndSuccess();
+  const msgs=[
+    ['Eyes on target!',       `You looked at the ${food.name}! That's how every brave explorer starts.`],
+    ['Scent data acquired!',  `You smelled the ${food.name}! Your brain just got new information.`],
+    ['Touch sensor online!',  `You touched the ${food.name}! Texture data saved to your log.`],
+    ['Super brave move!',     `You got the ${food.name} near your lips! That's one of the biggest steps in the whole mission.`],
+    ['Legendary taster!',     `You tasted the ${food.name}! Your brain is literally building new pathways right now. You are a hero!`],
+  ];
+  const [title,msg]=msgs[stepIndex];
+  openPopup(step.emoji,title,`+${step.xp} XP  \u2022  +${step.cr} Credits`,msg);
+  mission.stepIndex++;
+  save();
+}
+
+function skipStep(){
+  sndSkip();
+  mission.stepIndex++;
+  if(mission.stepIndex>=STEPS.length){exitMission();return;}
+  renderMission();
+}
+function exitMission(){mission=null;showPanel('galaxy');buildGalaxy();}
+
+// ═══════════════════════════════
+// POPUP
+// ═══════════════════════════════
+function openPopup(icon,title,xpTxt,msg){
+  document.getElementById('pop-icon').textContent=icon;
+  document.getElementById('pop-title').textContent=title;
+  document.getElementById('pop-xp').textContent=xpTxt;
+  document.getElementById('pop-msg').textContent=msg;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('popup').classList.add('show');
+}
+function closePopup(){
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('popup').classList.remove('show');
+  if(!mission)return;
+  if(mission.stepIndex>=STEPS.length) exitMission();
+  else renderMission();
+}
+
+// ═══════════════════════════════
+// PARTICLES
+// ═══════════════════════════════
+function spawnParticles(icon){
+  const bag=[icon,'\u2B50','\u2728','\u{1F31F}','\u{1F4AB}'];
+  for(let i=0;i<9;i++) setTimeout(()=>{
+    const p=document.createElement('div');
+    p.className='ptcl';
+    p.textContent=bag[Math.floor(Math.random()*bag.length)];
+    p.style.left=(15+Math.random()*70)+'%';
+    p.style.top=(25+Math.random()*50)+'%';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1300);
+  },i*90);
+}
+
+// ═══════════════════════════════
+// REWARDS
+// ═══════════════════════════════
+function renderRewards(){
+  document.getElementById('rewards-credits-badge').textContent=`${S.credits} credits`;
+  document.getElementById('rewards-balance').textContent=S.credits;
+  const grid=document.getElementById('rewards-grid');
+  
+  if(!S.rewards || S.rewards.length === 0){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1;border:2px dashed rgba(241,196,15,.35);border-radius:16px;padding:34px 20px;background:rgba(13,27,62,.4);">
+      <span class="empty-icon">&#127873;</span>
+      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:15px;font-weight:900;color:var(--gold);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;">REWARDS CHEST READY</div>
+      <p style="font-size:12px;color:var(--dim);line-height:1.7;max-width:460px;margin:0 auto 16px auto;">
+        No preset rewards! Click <strong>"+ Add a Custom Reward"</strong> above to enter the real-world prizes you and your son choose together (like extra screen time, picking dinner, or a special outing).
+      </p>
+      <button class="btn btn-gold btn-sm" onclick="openAddReward()">+ Add Your First Reward</button>
+    </div>`;
+  } else {
+    grid.innerHTML=S.rewards.map((r,i)=>{
+      const can=S.credits>=r.cost;
+      return `<div class="reward-card ${can?'affordable':'unaffordable'}" ${can?`onclick="redeemReward(${i})"`:''}> 
+        <span class="r-icon">${r.icon}</span>
+        <div class="r-name">${r.name}</div>
+        <div class="r-desc">${r.desc||'Custom reward'}</div>
+        <div class="r-cost ${can?'can':''}">${r.cost} Credits ${can?'&#x2714;':'&#x1F512;'}</div>
+        <div style="margin-top:10px;">
+          <span class="rm" style="font-size:11px;color:rgba(231,76,60,.75);cursor:pointer;padding:2px 8px;border-radius:6px;background:rgba(231,76,60,.1);" onclick="event.stopPropagation();deleteReward(${i})">&times; Remove</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const hist=document.getElementById('reward-history');
+  if(!S.rewardHistory||!S.rewardHistory.length){hist.innerHTML='<div style="font-size:11px;color:var(--dim);padding:12px 0;">No rewards redeemed yet. Keep earning credits!</div>';return;}
+  hist.innerHTML=S.rewardHistory.map(h=>`
+    <div class="r-hist-item"><span class="rh-icon">${h.icon}</span>
+    <div><div class="rh-name">${h.name}</div><div class="rh-date">${h.date} &bull; ${h.cost} Credits</div></div>
+    </div>`).join('');
+}
+
+function deleteReward(i){
+  const r = S.rewards[i];
+  if(confirm(`Remove reward "${r.name}" from the chest?`)){
+    S.rewards.splice(i, 1);
+    save(); renderRewards(); sndClick();
+  }
+}
+
+function redeemReward(i){
+  const r=S.rewards[i];
+  if(S.credits<r.cost) return;
+  if(!confirm(`Redeem "${r.name}" for ${r.cost} credits? A parent needs to approve this!`)) return;
+  S.credits-=r.cost;
+  const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(!S.rewardHistory) S.rewardHistory=[];
+  S.rewardHistory.unshift({icon:r.icon,name:r.name,cost:r.cost,date:today});
+  save(); checkAchs(); updateHUD();
+  document.getElementById('chest-reward-name').textContent=r.name;
+  document.getElementById('chest-bal').textContent=`You have ${S.credits} credits remaining.`;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('chest-popup').classList.add('show');
+  spawnParticles('\u{1F381}'); sndChest();
+  renderRewards();
+}
+
+function closeChest(){
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('chest-popup').classList.remove('show');
+}
+
+function openAddReward(){
+  document.getElementById('reward-modal').style.display='block';
+}
+function closeAddReward(){
+  document.getElementById('reward-modal').style.display='none';
+  document.getElementById('r-icon-in').value='';
+  document.getElementById('r-name-in').value='';
+  document.getElementById('r-desc-in').value='';
+  document.getElementById('r-cost-in').value='';
+}
+function saveReward(){
+  const icon=document.getElementById('r-icon-in').value.trim()||'\u{1F381}';
+  const name=document.getElementById('r-name-in').value.trim();
+  const desc=document.getElementById('r-desc-in').value.trim();
+  const cost=parseInt(document.getElementById('r-cost-in').value)||50;
+  if(!name) return;
+  if(!S.rewards) S.rewards=[];
+  S.rewards.push({id:'c'+Date.now(),icon,name,desc,cost});
+  save(); closeAddReward(); renderRewards();
+}
+
+// ═══════════════════════════════
+// JOURNAL
+// ═══════════════════════════════
+function renderJournal(){
+  const grid=document.getElementById('journal-grid');
+  document.getElementById('journal-badge').textContent=`${S.journal.length} entries`;
+  if(!S.journal.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><span class="empty-icon">\u{1F4D6}</span>No entries yet!<br>Complete a mission step to start your Food Explorer Log.</div>`;
+    return;
+  }
+  const sNames=['','Looked','Smelled','Touched','Lip Touch','Tasted'];
+  const sCols=['','#00d4e8','#f1c40f','#2ecc40','#e91e8c','#9b59b6'];
+  grid.innerHTML=S.journal.map(j=>`
+    <div class="j-card">
+      <span class="j-emoji">${j.emoji}</span>
+      <div class="j-name">${j.name}</div>
+      <div class="j-step" style="color:${sCols[j.best]||'#00d4e8'}">Best: ${sNames[j.best]||'?'}</div>
+      <div class="j-stars">${'\u2B50'.repeat(j.best)}${'\u2606'.repeat(5-j.best)}</div>
+      <div class="j-date">${j.date}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════
+// SETTINGS
+// ═══════════════════════════════
+function renderFoodTags(){
+  document.getElementById('safe-tags').innerHTML=S.safeFoods.map((f,i)=>
+    `<span class="food-tag safe-t">${f.emoji} ${f.name}<span class="rm" onclick="removeFood('safe',${i})">&times;</span></span>`).join('');
+  document.getElementById('target-tags').innerHTML=S.targetFoods.map((f,i)=>
+    `<span class="food-tag target-t">${f.emoji} ${f.name}<span class="rm" onclick="removeFood('target',${i})">&times;</span></span>`).join('');
+  document.getElementById('astro-name-in').value=S.astronautName||'';
+}
+function addFood(type){
+  const nEl=document.getElementById(`${type}-name`), eEl=document.getElementById(`${type}-emoji`);
+  const name=nEl.value.trim(), emoji=eEl.value.trim()||'\u{1F37D}';
+  if(!name) return;
+  if(type==='safe') S.safeFoods.push({name,emoji}); else S.targetFoods.push({name,emoji});
+  nEl.value=''; eEl.value=''; save(); renderFoodTags(); buildGalaxy();
+}
+function removeFood(type,i){
+  if(type==='safe') S.safeFoods.splice(i,1); else S.targetFoods.splice(i,1);
+  save(); renderFoodTags(); buildGalaxy();
+}
+function saveName(){S.astronautName=document.getElementById('astro-name-in').value.trim()||'Astronaut';save();updateHUD();}
+function pickAstro(id,emoji){
+  S.astronaut=emoji; save(); updateHUD();
+  document.querySelectorAll('.ap').forEach((e,i)=>e.classList.toggle('sel',i===id));
+}
+function resetAll(){
+  if(!confirm('Reset ALL progress? Food lists, astronaut, and rewards are kept, but all XP, credits, journal, and math scores will be cleared.')) return;
+  S={...DEFAULTS,safeFoods:S.safeFoods,targetFoods:S.targetFoods,astronautName:S.astronautName,astronaut:S.astronaut,rewards:S.rewards};
+  save();updateHUD();renderFoodTags();buildGalaxy();renderJournal();renderAchs();renderRewards();
+}
+
+function exportSaveFile(){
+  const data = JSON.stringify(S, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `food_galaxy_save_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  const st = document.getElementById('transfer-status');
+  if(st){ st.textContent='Save file downloaded! Copy this file to any computer and Import it.'; setTimeout(()=>st.textContent='',5000); }
+  sndSuccess();
+}
+
+function importSaveFile(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if(parsed && (parsed.safeFoods || parsed.xp !== undefined)){
+        S = {...DEFAULTS, ...parsed};
+        save();
+        const st = document.getElementById('transfer-status');
+        if(st){ st.textContent='Save file imported successfully! Updating galaxy...'; }
+        sndSuccess();
+        setTimeout(()=>location.reload(), 1200);
+      } else {
+        alert('Invalid save file format.');
+      }
+    } catch(err){
+      alert('Could not load save file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════
+// FOOD LIBRARY
+// ═══════════════════════════════
+const LIB_INTRO = `<strong>What is food chaining?</strong> Food chaining is a feeding therapy method that gradually introduces new foods by starting with foods that share one familiar quality - same crunch, same flavor, same color, or same shape - with something already accepted. Each tiny step uses a familiar food as a "bridge." <strong>No pressure to eat</strong> - the game's Look/Smell/Touch/Lip/Taste steps ARE the therapy. For protein, the goal is to work toward foods that share familiar textures and flavors with what he already loves.`;
+
+const FOOD_LIBRARY = [
+  {
+    category: 'Cheese Family (bridges from Cheddar, Gordo\'s Dip, Goldfish)',
+    icon: '\u{1F9C0}',
+    foods: [
+      {name:'String Cheese',          emoji:'\u{1F9C0}', tier:'Easy',   protein:true,  why:"Same cheddar-like flavor, mild and familiar. Peeling it into strings can make it fun and low-pressure."},
+      {name:'Cheez-Its',              emoji:'\u{1F4E6}', tier:'Easy',   protein:false, why:"Same sharp cheddar flavor as his Goldfish, just a different shape and crunchier. A very natural next step."},
+      {name:'Kraft Mac & Cheese',     emoji:'\u{1F35D}', tier:'Easy',   protein:true,  why:"Smooth, cheesy, familiar cheddar flavor. Sauce texture is similar to Gordo's dip. High in protein."},
+      {name:'Cheese Quesadilla',      emoji:'\u{1FAD3}', tier:'Medium', protein:true,  why:"His exact cheddar melted on a plain flour tortilla - same cheese, new wrapper. Great protein bridge."},
+      {name:'Babybel Cheese',         emoji:'\u{1F534}', tier:'Medium', protein:true,  why:"Mild, fun wax-coated cheese. The novelty of the wax can make it exciting rather than scary."},
+      {name:'Velveeta Shells',        emoji:'\u{1F35C}', tier:'Medium', protein:true,  why:"Very smooth, creamy cheese sauce - even closer to Gordo's dip texture than Kraft. Great protein source."},
+    ]
+  },
+  {
+    category: 'Crunchy & Crispy (bridges from Saltines, Pringles, Veggie Straws, Goldfish)',
+    icon: '\u{1F95A}',
+    foods: [
+      {name:'Ritz Crackers',          emoji:'\u{1F36B}', tier:'Easy',   protein:false, why:"Same shape and crunch as saltines, with a slightly buttery flavor. Very small jump from his safe foods."},
+      {name:'Club Crackers',          emoji:'\u{1F36B}', tier:'Easy',   protein:false, why:"Buttery, crispy cracker - familiar format to Toll House and saltines, with a richer flavor."},
+      {name:'Lays Classic Chips',     emoji:'\u{1F954}', tier:'Easy',   protein:false, why:"Thinner and crispier than Pringles, same salty potato flavor. Very natural bridge from Pringles."},
+      {name:'Sun Chips (Original)',   emoji:'\u{1F33D}', tier:'Medium', protein:false, why:"Multigrain, slightly nuttier flavor than Pringles but same salty-crunchy format. Bridges toward whole grains."},
+      {name:'Rice Cakes (plain)',     emoji:'\u{1F35A}', tier:'Medium', protein:false, why:"Very light, airy crunch similar to veggie straws. Neutral flavor, can dip in his cheese dip."},
+      {name:'Corn Tortilla Chips',    emoji:'\u{1F33D}', tier:'Easy',   protein:false, why:"He already eats these with Gordo's dip - could try them plain first, or with other dips."},
+    ]
+  },
+  {
+    category: '\u{1F4AA} Protein Power (highest priority!)',
+    icon: '\u{1F4AA}',
+    foods: [
+      {name:'Peanut Butter (plain)',  emoji:'\u{1F95C}', tier:'Easy',   protein:true,  why:"He already eats Lance PB crackers! Try PB on his safe crackers (Saltines, Ritz) for a protein boost."},
+      {name:'Carnation Instant Breakfast', emoji:'\u{1F964}', tier:'Easy', protein:true, why:"Stir into his existing milkshake - same texture, same sweetness, adds 8g protein. Barely noticeable."},
+      {name:'Chicken Nuggets',        emoji:'\u{1F357}', tier:'Medium', protein:true,  why:"Crunchy breaded coating similar to veggie straws texture. One of the most accepted foods for ARFID kids."},
+      {name:'Pepperoni Slices',       emoji:'\u{1F355}', tier:'Medium', protein:true,  why:"Crispy, salty, like a chip. Can be baked extra crispy. High protein, familiar savory-salty flavor."},
+      {name:'Danimals Smoothie',      emoji:'\u{1F95B}', tier:'Easy',   protein:true,  why:"Drinkable, smooth like his milkshake. Sweet and fruity. 5g protein per bottle. Very low sensory risk."},
+      {name:'Greek Yogurt (vanilla)', emoji:'\u{1F366}', tier:'Medium', protein:true,  why:"Smooth like milkshake base, sweet, can be sipped or eaten. 15g+ protein. Start with drinkable version."},
+      {name:'Deli Turkey (rolled)',   emoji:'\u{1F983}', tier:'Harder', protein:true,  why:"Plain deli turkey rolled up - similar mild, smooth texture. Bridges toward solid protein foods."},
+      {name:'Hard Boiled Egg (yolk)', emoji:'\u{1F95A}', tier:'Harder', protein:true,  why:"Try just the yolk first - dry, crumbly, mild. 3g protein per yolk. Pairs with his saltines."},
+    ]
+  },
+  {
+    category: 'Sweet Bridges (from Froot Loops, Welch\'s Gummies, Milkshake)',
+    icon: '\u{1F36C}',
+    foods: [
+      {name:'Fruit Snacks (Mott\'s)',  emoji:'\u{1F353}', tier:'Easy',   protein:false, why:"Same gummy texture as Welch's, slightly different flavor. Very minimal change from safe food."},
+      {name:'Jell-O (cherry/strawberry)', emoji:'\u{1F375}', tier:'Easy', protein:false, why:"Smooth, jiggly, sweet. Similar flavors to his gummies. Very low sensory risk."},
+      {name:'Chocolate Pudding',      emoji:'\u{1F36B}', tier:'Easy',   protein:false, why:"Smooth, sweet, cold - very similar milkshake mouthfeel. Can be made into milkshake consistency."},
+      {name:'Honey Graham Crackers',  emoji:'\u{1F36F}', tier:'Easy',   protein:false, why:"Sweet, light crunch - similar sweetness to Froot Loops but in cracker form. Very mild taste."},
+      {name:'Froot Loops Cereal Bar', emoji:'\u{1F308}', tier:'Easy',   protein:false, why:"Literally his safe food (Froot Loops) in bar form - same flavor, different texture. Easy first step."},
+      {name:'Applesauce (plain)',     emoji:'\u{1F34F}', tier:'Medium', protein:false, why:"Smooth, sweet, cold. Similar texture to pudding/milkshake. Can blend with his OJ for familiarity."},
+    ]
+  },
+  {
+    category: 'Veggie Gateway (bridges from Veggie Straws)',
+    icon: '\u{1F331}',
+    foods: [
+      {name:'Sweet Potato Fries (baked)', emoji:'\u{1F360}', tier:'Medium', protein:false, why:"Same stick/straw shape as veggie straws! Slightly sweet, crispy when baked. Very similar eating experience."},
+      {name:'Corn on the Cob (plain)',   emoji:'\u{1F33D}', tier:'Medium', protein:false, why:"Mild, slightly sweet, crunchy. Similar flavor profile to his corn-based veggie straws."},
+      {name:'Cucumber Slices',           emoji:'\u{1F952}', tier:'Medium', protein:false, why:"Very mild, crunchy, virtually no flavor. Dip in his Gordo's cheese dip for extra familiarity."},
+      {name:'Broccoli + Cheddar Dip',    emoji:'\u{1F966}', tier:'Harder', protein:false, why:"Use his exact cheddar cheese as the dip. Crunchy like veggie straws. Familiar flavor as the bridge."},
+      {name:'Baby Carrots + Ranch',      emoji:'\u{1F955}', tier:'Harder', protein:false, why:"Crunchy like veggie straws, dip in a familiar creamy sauce. Start with just looking and smelling!"},
+    ]
+  },
+];
+
+function openLibrary(){
+  const modal=document.getElementById('lib-modal');
+  document.getElementById('lib-intro').innerHTML=LIB_INTRO;
+  renderLibContent();
+  modal.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeLibrary(){
+  document.getElementById('lib-modal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function isAdded(name){
+  return S.safeFoods.some(f=>f.name===name)||S.targetFoods.some(f=>f.name===name);
+}
+
+function renderLibContent(){
+  const tierClass={Easy:'tier-easy',Medium:'tier-medium',Harder:'tier-harder'};
+  document.getElementById('lib-content').innerHTML=FOOD_LIBRARY.map(cat=>`
+    <div class="lib-cat">
+      <div class="lib-cat-title">${cat.icon} ${cat.category}</div>
+      <div class="lib-foods">${cat.foods.map(f=>{
+        const added=isAdded(f.name);
+        return `<div class="lib-food ${added?'added':''}" id="lf-${f.name.replace(/\s+/g,'_')}">
+          <div class="lf-top">
+            <span class="lf-emoji">${f.emoji}</span>
+            <div>
+              <div class="lf-name">${f.name}</div>
+              <span class="lf-tier ${tierClass[f.tier]||'tier-easy'}">${f.tier}</span>
+              ${f.protein?`<span class="lf-protein" style="margin-left:5px;">\u{1F4AA} Protein</span>`:''}
+            </div>
+          </div>
+          <div class="lf-why">${f.why}</div>
+          ${added?`<div style="font-size:10px;color:var(--green);font-weight:700;">\u2705 Already added</div>`:`
+          <div class="lf-btn-row">
+            <button class="lf-btn lf-btn-s" onclick="addFromLib('safe','${f.name}','${f.emoji}',${!!f.protein},'${f.why.replace(/'/g,"\\'")}')">+ Safe Food</button>
+            <button class="lf-btn lf-btn-t" onclick="addFromLib('target','${f.name}','${f.emoji}',${!!f.protein},'${f.why.replace(/'/g,"\\'")}')">+ Target Food</button>
+          </div>`}
+        </div>`;
+      }).join('')}</div>
+    </div>`).join('');
+}
+
+function addFromLib(type,name,emoji,protein,why){
+  const food={name,emoji,protein,why};
+  if(type==='safe') S.safeFoods.push(food); else S.targetFoods.push(food);
+  save(); buildGalaxy(); renderFoodTags(); renderLibContent();
+  sndClick();
+}
+
+// ═══════════════════════════════
+// NAV
+// ═══════════════════════════════
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`panel-${id}`).classList.add('active');
+  const btn=document.getElementById(`nav-${id}`);
+  if(btn) btn.classList.add('active');
+  if(id==='journal')       renderJournal();
+  if(id==='achievements')  {checkAchs();renderAchs();}
+  if(id==='settings')      {renderFoodTags();updateMathDiffUI();}
+  if(id==='rewards')       renderRewards();
+  if(id==='galaxy')        buildGalaxy();
+  if(id==='math')          exitMathArena();
+  sndClick();
+}
+
+// ═══════════════════════════════
+// STREAK
+// ═══════════════════════════════
+function checkStreak(){
+  const today=new Date().toDateString(),yest=new Date(Date.now()-86400000).toDateString();
+  if(S.lastPlayed===yest) S.streak++;
+  else if(S.lastPlayed!==today) S.streak=1;
+  if(S.lastPlayed!==today){S.lastPlayed=today;save();}
+}
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+checkStreak();
+updateHUD();
+buildGalaxy();
+checkAchs();
+updateMathDiffUI();
+</script>
+</body>
+</html>
