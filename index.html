@@ -12,9 +12,11 @@
   --bg:#05080f; --card:#0d1b3e; --cyan:#00d4e8; --green:#2ecc40;
   --purple:#9b59b6; --gold:#f1c40f; --orange:#e67e22; --pink:#e91e8c;
   --red:#e74c3c; --text:#fff; --dim:rgba(255,255,255,0.5); --border:rgba(0,212,232,0.3);
+  --ui-scale: 1.2;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;overflow-x:hidden;}
+html{overflow-x:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;font-size:15px;min-height:100vh;overflow-x:hidden;}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:radial-gradient(1px 1px at 10% 15%,#fff,transparent),radial-gradient(1px 1px at 25% 42%,#fff,transparent),
   radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 55% 60%,#fff,transparent),
@@ -22,36 +24,36 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   radial-gradient(1px 1px at 15% 80%,#fff,transparent),radial-gradient(1px 1px at 44% 92%,rgba(255,255,255,.9),transparent),
   radial-gradient(1px 1px at 73% 5%,#fff,transparent),radial-gradient(1px 1px at 33% 70%,#fff,transparent),
   radial-gradient(1px 1px at 88% 12%,#fff,transparent),radial-gradient(1px 1px at 95% 65%,rgba(255,255,255,.8),transparent);}
-#app{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:14px;}
+#app{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:16px;overflow-x:hidden;zoom:var(--ui-scale);}
 
 /* HUD */
-#hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  background:rgba(13,27,62,.95);border:2px solid var(--cyan);border-radius:14px;
-  padding:12px 18px;margin-bottom:12px;box-shadow:0 0 24px rgba(0,212,232,.2);}
-.logo{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:18px;font-weight:900;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 16px rgba(0,212,232,.6);}
+#hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:rgba(13,27,62,.95);border:2px solid var(--cyan);border-radius:16px;
+  padding:14px 20px;margin-bottom:14px;box-shadow:0 0 24px rgba(0,212,232,.2);}
+.logo{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:20px;font-weight:900;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 16px rgba(0,212,232,.6);}
 .logo span{color:var(--gold);text-shadow:0 0 16px rgba(241,196,15,.7);}
 .hud-stats{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-.stat-box{text-align:center;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:7px 13px;min-width:68px;}
-.stat-label{font-size:9px;color:var(--dim);margin-bottom:1px;font-weight:700;text-transform:uppercase;}
-.stat-value{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:19px;font-weight:900;color:var(--gold);letter-spacing:1px;}
+.stat-box{text-align:center;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:8px 14px;min-width:72px;}
+.stat-label{font-size:10px;color:var(--dim);margin-bottom:2px;font-weight:700;text-transform:uppercase;}
+.stat-value{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:21px;font-weight:900;color:var(--gold);letter-spacing:1px;}
 .stat-value.c{color:var(--cyan);}.stat-value.g{color:var(--green);}.stat-value.p{color:var(--purple);}
-.xp-wrap{min-width:120px;}
-.xp-label{font-size:9px;color:var(--dim);margin-bottom:3px;text-align:center;font-weight:700;}
-.xp-bar{height:11px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;border:1px solid var(--border);}
+.xp-wrap{min-width:130px;}
+.xp-label{font-size:10px;color:var(--dim);margin-bottom:3px;text-align:center;font-weight:700;}
+.xp-bar{height:12px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;border:1px solid var(--border);}
 .xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:6px;transition:width .6s ease;}
-.xp-sub{font-size:9px;color:var(--cyan);margin-top:2px;text-align:center;}
+.xp-sub{font-size:10px;color:var(--cyan);margin-top:3px;text-align:center;}
 
-#mute-btn, #music-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;
-  padding:6px 10px;cursor:pointer;font-size:16px;line-height:1;color:var(--text);transition:all .2s;}
-#mute-btn:hover, #music-btn:hover{border-color:var(--cyan);}
+#mute-btn, #music-btn, #zoom-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;
+  padding:7px 11px;cursor:pointer;font-size:15px;line-height:1;color:var(--text);transition:all .2s;font-family:'Segoe UI',Arial,sans-serif;font-weight:700;}
+#mute-btn:hover, #music-btn:hover, #zoom-btn:hover{border-color:var(--cyan);color:var(--cyan);}
 
 /* Nav */
-#nav{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
-.nav-btn{flex:1;min-width:68px;padding:10px 5px;background:rgba(13,27,62,.8);
-  border:2px solid rgba(0,212,232,.15);border-radius:10px;color:var(--dim);cursor:pointer;
-  font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+#nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.nav-btn{flex:1;min-width:74px;padding:12px 6px;background:rgba(13,27,62,.8);
+  border:2px solid rgba(0,212,232,.15);border-radius:12px;color:var(--dim);cursor:pointer;
+  font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
   transition:all .2s;text-align:center;}
-.nav-btn .ni{font-size:17px;display:block;margin-bottom:2px;}
+.nav-btn .ni{font-size:20px;display:block;margin-bottom:3px;}
 .nav-btn:hover{border-color:var(--cyan);color:var(--cyan);}
 .nav-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,212,232,.1);box-shadow:0 0 12px rgba(0,212,232,.15);}
 .nav-btn.special-math{border-color:rgba(155,89,182,.4);}
@@ -59,28 +61,34 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
 /* Panels */
 .panel{display:none;}.panel.active{display:block;}
-.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
-.sec-head h2{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:16px;color:#fff;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 14px rgba(0,212,232,.4);}
-.badge{background:rgba(0,212,232,.1);border:1px solid rgba(0,212,232,.3);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--cyan);font-weight:700;}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+.sec-head h2{font-family:'Orbitron','Segoe UI',Arial,sans-serif;font-size:18px;color:#fff;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 14px rgba(0,212,232,.4);}
+.badge{background:rgba(0,212,232,.1);border:1px solid rgba(0,212,232,.3);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--cyan);font-weight:700;}
 .badge-gold{background:rgba(241,196,15,.12);border-color:rgba(241,196,15,.4);color:var(--gold);}
 .badge-purple{background:rgba(155,89,182,.15);border-color:rgba(155,89,182,.4);color:#d7bde2;}
 
 /* Galaxy grid */
-#galaxy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:18px;}
+#galaxy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:18px;}
+#galaxy-grid-target, #galaxy-grid-safe{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;min-height:60px;}
+#galaxy-grid-add{margin-bottom:18px;}
 .planet-card{background:rgba(13,27,62,.9);border:2px solid rgba(0,212,232,.2);border-radius:16px;
-  padding:18px 14px;cursor:pointer;transition:all .25s;position:relative;text-align:center;}
+  padding:20px 16px;cursor:pointer;transition:all .25s;position:relative;text-align:center;}
 .planet-card:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,212,232,.2);}
 .planet-card.locked{opacity:.4;cursor:not-allowed;}.planet-card.locked:hover{transform:none;box-shadow:none;}
 .planet-card.add-card{border-style:dashed;opacity:.45;}
-.card-emoji{font-size:46px;display:block;margin-bottom:9px;}
-.card-zone{font-size:9px;color:var(--green);font-weight:800;margin-bottom:3px;letter-spacing:.5px;text-transform:uppercase;}
-.card-name{font-size:13px;font-weight:800;color:#fff;margin-bottom:5px;line-height:1.3;}
-.card-stars{font-size:14px;letter-spacing:2px;}
-.card-action{font-size:10px;color:var(--cyan);font-weight:600;}
-.card-lock{position:absolute;top:9px;right:11px;font-size:17px;}
-.card-unlock{font-size:10px;color:var(--dim);font-style:italic;}
+/* Target food cards get a distinct warm purple-orange tint */
+.planet-card.target-card{background:rgba(40,15,55,.92);border-color:rgba(230,126,34,.35);}
+.planet-card.target-card:hover{border-color:var(--orange);box-shadow:0 8px 24px rgba(230,126,34,.25);}
+.card-emoji{font-size:52px;display:block;margin-bottom:10px;}
+.card-zone{font-size:10px;color:var(--green);font-weight:800;margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase;}
+.card-zone.explore{color:var(--orange);}
+.card-name{font-size:14px;font-weight:800;color:#fff;margin-bottom:6px;line-height:1.3;}
+.card-stars{font-size:15px;letter-spacing:2px;}
+.card-action{font-size:11px;color:var(--cyan);font-weight:600;}
+.card-lock{position:absolute;top:9px;right:11px;font-size:18px;}
+.card-unlock{font-size:11px;color:var(--dim);font-style:italic;}
 .protein-badge{position:absolute;top:8px;left:8px;background:rgba(241,196,15,.2);border:1px solid rgba(241,196,15,.5);
-  border-radius:10px;padding:2px 6px;font-size:9px;color:var(--gold);font-weight:700;}
+  border-radius:10px;padding:3px 8px;font-size:10px;color:var(--gold);font-weight:700;}
 
 /* Mission */
 #mission-wrap{background:rgba(13,27,62,.95);border:2px solid var(--cyan);border-radius:16px;
@@ -362,6 +370,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
       <div class="xp-sub" id="xp-sub">0 / 100 XP</div>
     </div>
+    <button id="zoom-btn" onclick="cycleUIScale()" title="Adjust UI Size (Click to cycle)">&#128269; 120%</button>
     <button id="music-btn" onclick="toggleMusic()" title="Ambient Music: OFF (Click to play)">&#127925;</button>
     <button id="mute-btn" onclick="toggleMute()" title="Toggle sound FX">&#128266;</button>
   </div>
@@ -384,7 +393,27 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     <div class="badge" id="missions-badge">0 complete</div>
     <button class="btn btn-purple btn-sm" onclick="openLibrary()" style="margin-left:auto;">&#128218; Food Library</button>
   </div>
-  <div id="galaxy-grid"></div>
+
+  <!-- Explore (Target) Section -->
+  <div id="galaxy-explore-wrap">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:11px;font-weight:900;color:var(--orange);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px rgba(230,126,34,.4);">&#128640; Explore Missions — New Foods</div>
+      <div class="badge" id="target-count-badge" style="border-color:rgba(230,126,34,.4);color:var(--orange);background:rgba(230,126,34,.08);">0 foods</div>
+    </div>
+    <div id="galaxy-grid-target" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:22px;"></div>
+  </div>
+
+  <!-- Practice (Safe) Section -->
+  <div id="galaxy-safe-wrap">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:11px;font-weight:900;color:var(--green);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px rgba(46,204,64,.4);">&#9989; Practice Missions — Safe Foods</div>
+      <div class="badge" id="safe-count-badge" style="border-color:rgba(46,204,64,.4);color:var(--green);background:rgba(46,204,64,.08);">0 foods</div>
+    </div>
+    <div id="galaxy-grid-safe" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:18px;"></div>
+  </div>
+
+  <!-- Add card -->
+  <div id="galaxy-grid-add"></div>
 </div>
 
 <!-- Mission Screen -->
@@ -482,7 +511,6 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <div class="mmc-reward">&#128142; +5 Credits per solved code</div>
     </div>
   </div>
-  </div>
 
   <!-- Active Math Arena (when playing) -->
   <div id="math-arena">
@@ -543,6 +571,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <div class="sec-head"><h2>Mission Setup</h2></div>
 
   <div class="settings-block">
+    <h3>&#128269; Screen & Text Size (UI Zoom)</h3>
+    <p>Scale the whole interface to make reading comfortable on your screen without needing browser zoom.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-sm btn-ghost" id="zoom-opt-100" onclick="applyUIScale('100');sndClick();">100% Standard</button>
+      <button class="btn btn-sm btn-cyan" id="zoom-opt-115" onclick="applyUIScale('115');sndClick();">115% Large</button>
+      <button class="btn btn-sm btn-gold" id="zoom-opt-125" onclick="applyUIScale('125');sndClick();">&#128293; 125% Extra Large</button>
+      <button class="btn btn-sm btn-purple" id="zoom-opt-140" onclick="applyUIScale('140');sndClick();">140% Giant</button>
+    </div>
+  </div>
+
+  <div class="settings-block">
     <h3>&#129518; Math Level Calibration</h3>
     <p>Fine-tune the complexity of math distraction puzzles and arcade drills for your son.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
@@ -560,6 +599,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <input class="spi" id="safe-emoji" placeholder="Emoji" style="max-width:66px;text-align:center;" />
       <button class="btn btn-green btn-sm" onclick="addFood('safe')">Add</button>
     </div>
+    <label style="display:flex;align-items:center;gap:7px;margin-top:9px;font-size:11px;color:var(--gold);cursor:pointer;">
+      <input type="checkbox" id="safe-protein" style="accent-color:var(--gold);width:15px;height:15px;" />
+      &#x1F4AA; Mark as Protein Source
+    </label>
   </div>
 
   <div class="settings-block">
@@ -571,6 +614,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <input class="spi" id="target-emoji" placeholder="Emoji" style="max-width:66px;text-align:center;" />
       <button class="btn btn-cyan btn-sm" onclick="addFood('target')">Add</button>
     </div>
+    <label style="display:flex;align-items:center;gap:7px;margin-top:9px;font-size:11px;color:var(--gold);cursor:pointer;">
+      <input type="checkbox" id="target-protein" style="accent-color:var(--gold);width:15px;height:15px;" />
+      &#x1F4AA; Mark as Protein Source
+    </label>
     <div style="margin-top:10px;">
       <button class="btn btn-purple btn-sm" onclick="openLibrary()">&#128218; Browse Food Library</button>
     </div>
@@ -819,6 +866,7 @@ function toggleMusic() {
 // ═══════════════════════════════
 const DEFAULTS = {
   xp:0, level:1, credits:0, streak:0, lastPlayed:null,
+  uiScale:'120',
   astronaut:'\u{1F468}\u200D\u{1F680}', astronautName:'Astronaut',
   mathDiff:'99', // 'adv' or '99'
   mathSolvedCount:0,
@@ -1672,29 +1720,79 @@ function updateMathDiffUI() {
 }
 
 // ═══════════════════════════════
+// UI SCALE & ZOOM
+// ═══════════════════════════════
+const UI_SCALES = ['100', '115', '125', '140'];
+
+function applyUIScale(scale) {
+  S.uiScale = scale;
+  const num = (parseFloat(scale) || 120) / 100;
+  document.documentElement.style.setProperty('--ui-scale', num);
+  const btn = document.getElementById('zoom-btn');
+  if (btn) btn.innerHTML = `&#128269; ${scale}%`;
+  
+  // Highlight buttons in settings
+  ['100', '115', '125', '140'].forEach(s => {
+    const el = document.getElementById(`zoom-opt-${s}`);
+    if (el) {
+      const active = (S.uiScale === s);
+      el.style.borderColor = active ? 'var(--cyan)' : 'transparent';
+      el.style.background = active ? 'rgba(0,212,232,.3)' : 'transparent';
+      el.style.transform = active ? 'scale(1.04)' : 'none';
+    }
+  });
+  save();
+}
+
+function cycleUIScale() {
+  const current = S.uiScale || '120';
+  const idx = UI_SCALES.indexOf(current);
+  const next = UI_SCALES[(idx + 1) % UI_SCALES.length];
+  applyUIScale(next);
+  sndClick();
+}
+
+// ═══════════════════════════════
 // GALAXY
 // ═══════════════════════════════
 function buildGalaxy(){
-  const grid=document.getElementById('galaxy-grid');
-  grid.innerHTML='';
-  S.safeFoods.forEach(f=>grid.appendChild(mkCard(f,'safe',false,'Practice Zone')));
+  const targetGrid = document.getElementById('galaxy-grid-target');
+  const safeGrid   = document.getElementById('galaxy-grid-safe');
+  const addWrap    = document.getElementById('galaxy-grid-add');
+  targetGrid.innerHTML = '';
+  safeGrid.innerHTML   = '';
+  addWrap.innerHTML    = '';
+
+  // Target foods first (Explore Missions)
   const minLvls=[1,2,3,4];
   S.targetFoods.forEach((f,i)=>{
     const ml=minLvls[Math.min(i,minLvls.length-1)];
-    grid.appendChild(mkCard(f,'target',S.level<ml,'Explore Zone',ml));
+    targetGrid.appendChild(mkCard(f,'target',S.level<ml,'Explore Zone',ml));
   });
+  if(!S.targetFoods.length){
+    targetGrid.innerHTML=`<div class="empty" style="grid-column:1/-1;padding:22px 16px;border:1px dashed rgba(230,126,34,.25);border-radius:14px;font-size:11px;color:var(--orange);opacity:.7;">No explore foods yet — browse the <strong>Food Library</strong> or add one in Setup.</div>`;
+  }
+  document.getElementById('target-count-badge').textContent = `${S.targetFoods.length} food${S.targetFoods.length!==1?'s':''}`;
+
+  // Safe foods second (Practice Missions)
+  S.safeFoods.forEach(f=>safeGrid.appendChild(mkCard(f,'safe',false,'Practice Zone')));
+  document.getElementById('safe-count-badge').textContent = `${S.safeFoods.length} food${S.safeFoods.length!==1?'s':''}`;
+
+  // Add card at the bottom
   const add=document.createElement('div');
   add.className='planet-card add-card';
   add.innerHTML=`<span class="card-emoji">&#10133;</span><div class="card-name">Add a New Food</div><div style="font-size:11px;color:var(--dim)">Go to Setup or browse the Food Library</div>`;
   add.onclick=()=>showPanel('settings');
-  grid.appendChild(add);
+  addWrap.appendChild(add);
+
   const done=vals(S).filter(m=>m.best>=5).length;
   document.getElementById('missions-badge').textContent=`${done} complete`;
 }
 
 function mkCard(food,type,locked,zone,minLvl){
   const card=document.createElement('div');
-  card.className='planet-card'+(locked?' locked':'');
+  const isTarget = (type==='target');
+  card.className='planet-card'+(locked?' locked':'')+(isTarget?' target-card':'');
   const stat=S.missionStats[food.name]||{best:0};
   const best=Math.min(stat.best,STEPS.length);
   const stars='\u2B50'.repeat(best)+'\u2606'.repeat(STEPS.length-best);
@@ -1702,9 +1800,9 @@ function mkCard(food,type,locked,zone,minLvl){
   card.innerHTML+=`
     ${locked?`<div class="card-lock">\u{1F512}</div>`:''}
     <span class="card-emoji">${food.emoji||'\u{1F37D}'}</span>
-    ${zone?`<div class="card-zone">${zone}</div>`:''}
+    ${zone?`<div class="card-zone${isTarget?' explore':''}">${zone}</div>`:''}
     <div class="card-name">${food.name}</div>
-    ${best>0?`<div class="card-stars">${stars}</div>`:locked?`<div class="card-unlock">Unlocks at Level ${minLvl}</div>`:`<div class="card-action">Tap to start mission</div>`}
+    ${best>0?`<div class="card-stars">${stars}</div>`:locked?`<div class="card-unlock">Unlocks at Level ${minLvl}</div>`:`<div class="card-action">${isTarget?'&#x1F680; Explore this food':'Tap to start mission'}</div>`}
   `;
   if(!locked) card.onclick=()=>{sndClick();startMission(food,type==='safe');};
   return card;
@@ -1760,13 +1858,18 @@ function completeStep(){
   const {food,stepIndex}=mission;
   const step=STEPS[stepIndex];
   if(!S.missionStats[food.name]) S.missionStats[food.name]={best:0};
-  S.missionStats[food.name].best=Math.max(S.missionStats[food.name].best,stepIndex+1);
+  const prevBest = S.missionStats[food.name].best;
+  S.missionStats[food.name].best=Math.max(prevBest,stepIndex+1);
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const ji=S.journal.findIndex(j=>j.name===food.name);
   const entry={name:food.name,emoji:food.emoji||'\u{1F37D}',best:stepIndex+1,date:today,isSafe:mission.isSafe,protein:!!food.protein};
   if(ji>=0) S.journal[ji]=entry; else S.journal.unshift(entry);
-  S.credits+=step.cr;
-  gainXP(step.xp); checkAchs();
+  // Safe foods that have already hit this step give minimal XP (they're practiced, not new)
+  const isRepeat = mission.isSafe && prevBest >= (stepIndex+1);
+  const xpGain  = isRepeat ? 3  : step.xp;
+  const crGain  = isRepeat ? 1  : step.cr;
+  S.credits+=crGain;
+  gainXP(xpGain); checkAchs();
   spawnParticles(step.emoji);
   sndSuccess();
   const msgs=[
@@ -1777,7 +1880,8 @@ function completeStep(){
     ['Legendary taster!',     `You tasted the ${food.name}! Your brain is literally building new pathways right now. You are a hero!`],
   ];
   const [title,msg]=msgs[stepIndex];
-  openPopup(step.emoji,title,`+${step.xp} XP  \u2022  +${step.cr} Credits`,msg);
+  const repeatNote = isRepeat ? '  (Practice repeat)' : '';
+  openPopup(step.emoji,title,`+${xpGain} XP  \u2022  +${crGain} Credits${repeatNote}`,msg);
   mission.stepIndex++;
   save();
 }
@@ -1950,10 +2054,13 @@ function renderFoodTags(){
 }
 function addFood(type){
   const nEl=document.getElementById(`${type}-name`), eEl=document.getElementById(`${type}-emoji`);
+  const pEl=document.getElementById(`${type}-protein`);
   const name=nEl.value.trim(), emoji=eEl.value.trim()||'\u{1F37D}';
+  const protein=pEl ? pEl.checked : false;
   if(!name) return;
-  if(type==='safe') S.safeFoods.push({name,emoji}); else S.targetFoods.push({name,emoji});
-  nEl.value=''; eEl.value=''; save(); renderFoodTags(); buildGalaxy();
+  if(type==='safe') S.safeFoods.push({name,emoji,protein}); else S.targetFoods.push({name,emoji,protein});
+  nEl.value=''; eEl.value=''; if(pEl) pEl.checked=false;
+  save(); renderFoodTags(); buildGalaxy();
 }
 function removeFood(type,i){
   if(type==='safe') S.safeFoods.splice(i,1); else S.targetFoods.splice(i,1);
@@ -2138,7 +2245,7 @@ function showPanel(id){
   if(btn) btn.classList.add('active');
   if(id==='journal')       renderJournal();
   if(id==='achievements')  {checkAchs();renderAchs();}
-  if(id==='settings')      {renderFoodTags();updateMathDiffUI();}
+  if(id==='settings')      {renderFoodTags();updateMathDiffUI();applyUIScale(S.uiScale||'120');}
   if(id==='rewards')       renderRewards();
   if(id==='galaxy')        buildGalaxy();
   if(id==='math')          exitMathArena();
@@ -2158,6 +2265,7 @@ function checkStreak(){
 // ═══════════════════════════════
 // INIT
 // ═══════════════════════════════
+applyUIScale(S.uiScale || '120');
 checkStreak();
 updateHUD();
 buildGalaxy();
