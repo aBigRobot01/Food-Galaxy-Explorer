@@ -46,6 +46,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 #mute-btn, #music-btn, #zoom-btn{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;
   padding:7px 11px;cursor:pointer;font-size:15px;line-height:1;color:var(--text);transition:all .2s;font-family:'Segoe UI',Arial,sans-serif;font-weight:700;}
 #mute-btn:hover, #music-btn:hover, #zoom-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+#hud-profile{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:12px;padding:6px 14px;cursor:pointer;transition:all .2s;}
+#hud-profile:hover{border-color:var(--cyan);background:rgba(0,212,232,.12);box-shadow:0 0 14px rgba(0,212,232,.2);}
 
 /* Nav */
 #nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
@@ -175,14 +177,94 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
 #lvl-banner.show{transform:translateX(-50%) translateY(0);}
 
+/* Food Feelings & Notes */
+.feeling-chips-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;justify-content:center;}
+.feeling-chip{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(0,212,232,.25);
+  border-radius:20px;
+  padding:4px 10px;
+  font-size:11px;
+  color:var(--dim);
+  cursor:pointer;
+  transition:all .15s ease;
+  user-select:none;
+}
+.feeling-chip:hover{border-color:var(--cyan);color:#fff;background:rgba(0,212,232,.12);transform:scale(1.02);}
+.feeling-chip.active{
+  background:rgba(0,212,232,.25);
+  border-color:var(--cyan);
+  color:#fff;
+  font-weight:700;
+  box-shadow:0 0 10px rgba(0,212,232,.3);
+}
+
+.pop-feelings-box{
+  background:rgba(13,27,62,.6);
+  border:1px solid rgba(0,212,232,.2);
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0 16px 0;
+  text-align:left;
+}
+.pf-label{font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:6px;text-align:center;}
+.pf-input{
+  width:100%;
+  font-size:11px;
+  padding:8px 10px;
+  border-radius:8px;
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(0,212,232,.2);
+  color:#fff;
+}
+.pf-input:focus{outline:none;border-color:var(--cyan);}
+
+.mission-notes-card{
+  background:rgba(13,27,62,.7);
+  border:1px solid rgba(0,212,232,.25);
+  border-radius:14px;
+  padding:14px;
+  margin:14px 0;
+  text-align:left;
+}
+.mn-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.mn-title{font-size:12px;font-weight:800;color:var(--cyan);display:flex;align-items:center;gap:6px;}
+.mn-sub{font-size:10px;color:var(--green);font-weight:600;}
+
 /* Journal */
-.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px;}
-.j-card{background:rgba(13,27,62,.9);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center;}
-.j-emoji{font-size:32px;display:block;margin-bottom:7px;}
-.j-name{font-size:11px;font-weight:800;color:#fff;margin-bottom:3px;line-height:1.3;}
+.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+.j-card{background:rgba(13,27,62,.9);border:1px solid var(--border);border-radius:12px;padding:14px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.j-emoji{font-size:32px;display:block;margin-bottom:5px;}
+.j-name{font-size:12px;font-weight:800;color:#fff;margin-bottom:2px;line-height:1.3;}
 .j-step{font-size:10px;color:var(--cyan);font-weight:600;margin-bottom:2px;}
-.j-stars{font-size:11px;letter-spacing:1px;}
-.j-date{font-size:9px;color:var(--dim);margin-top:3px;}
+.j-stars{font-size:11px;letter-spacing:1px;margin-bottom:6px;}
+.j-reaction{
+  display:inline-block;
+  background:rgba(0,212,232,.12);
+  border:1px solid rgba(0,212,232,.3);
+  color:#fff;
+  border-radius:14px;
+  padding:2px 8px;
+  font-size:10px;
+  font-weight:700;
+  margin:4px 0;
+}
+.j-note{
+  font-size:11px;
+  font-style:italic;
+  color:#d7bde2;
+  line-height:1.4;
+  margin:4px 0 6px 0;
+  background:rgba(0,0,0,.25);
+  padding:6px 9px;
+  border-radius:6px;
+  border-left:2px solid var(--cyan);
+  width:100%;
+  word-break:break-word;
+}
+.j-date{font-size:9px;color:var(--dim);margin-top:auto;padding-top:6px;}
+.j-edit-btn{margin-top:6px;font-size:10px;padding:3px 9px;}
+.btn-xs{padding:3px 8px;font-size:10px;border-radius:6px;}
 
 /* Achievements */
 .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:11px;}
@@ -359,7 +441,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 <!-- HUD -->
 <div id="hud">
   <div class="logo"><span>Food</span> Galaxy Explorer</div>
-  <div id="hud-astro" style="font-size:34px;"></div>
+  <div id="hud-profile" style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:6px 14px;cursor:pointer;" onclick="showPanel('settings')" title="Click to edit profile in Setup">
+    <span id="hud-astro" style="font-size:28px;line-height:1;"></span>
+    <span id="hud-name" style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;"></span>
+  </div>
   <div class="hud-stats">
     <div class="stat-box"><div class="stat-label">Credits</div><div class="stat-value" id="s-credits">0</div></div>
     <div class="stat-box"><div class="stat-label">Streak</div><div class="stat-value c" id="s-streak">0</div></div>
@@ -386,6 +471,21 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <button class="nav-btn" onclick="showPanel('settings')" id="nav-settings"><span class="ni">&#9881;</span>Setup</button>
 </div>
 
+<!-- Recovery Alert Banner (shown when a previous backup is found with more progress) -->
+<div id="recovery-alert-banner" style="display:none;background:linear-gradient(90deg,rgba(155,89,182,.4),rgba(230,126,34,.4));border:2px solid var(--gold);border-radius:14px;padding:12px 18px;margin-bottom:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 0 25px rgba(241,196,15,.25);">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:24px;">&#128269;</span>
+    <div>
+      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1px;text-transform:uppercase;">PREVIOUS PROGRESS FOUND IN STORAGE!</div>
+      <div style="font-size:11px;color:#fff;margin-top:2px;" id="rec-banner-msg">Found a backup with your saved XP and food logs.</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-sm btn-gold" onclick="restoreBestBackupNow()">&#9889; Restore Progress Now</button>
+    <button class="btn btn-sm btn-ghost" onclick="dismissRecoveryBanner()">&times; Dismiss</button>
+  </div>
+</div>
+
 <!-- Galaxy Map -->
 <div id="panel-galaxy" class="panel active">
   <div class="sec-head">
@@ -397,7 +497,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <!-- Explore (Target) Section -->
   <div id="galaxy-explore-wrap">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:11px;font-weight:900;color:var(--orange);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px rgba(230,126,34,.4);">&#128640; Explore Missions — New Foods</div>
+      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:11px;font-weight:900;color:var(--orange);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px rgba(230,126,34,.4);">&#128640; Explore Missions — New Foods (Earn Big Space Credits!)</div>
       <div class="badge" id="target-count-badge" style="border-color:rgba(230,126,34,.4);color:var(--orange);background:rgba(230,126,34,.08);">0 foods</div>
     </div>
     <div id="galaxy-grid-target" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:22px;"></div>
@@ -406,7 +506,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <!-- Practice (Safe) Section -->
   <div id="galaxy-safe-wrap">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:11px;font-weight:900;color:var(--green);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px rgba(46,204,64,.4);">&#9989; Practice Missions — Safe Foods</div>
+      <div style="font-family:'Orbitron','Segoe UI',sans-serif;font-size:11px;font-weight:900;color:var(--green);letter-spacing:1.5px;text-transform:uppercase;text-shadow:0 0 10px rgba(46,204,64,.4);">&#9989; Practice Missions — Safe Foods (Warmup • 0 Credits)</div>
       <div class="badge" id="safe-count-badge" style="border-color:rgba(46,204,64,.4);color:var(--green);background:rgba(46,204,64,.08);">0 foods</div>
     </div>
     <div id="galaxy-grid-safe" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:13px;margin-bottom:18px;"></div>
@@ -462,6 +562,20 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
       <button class="btn btn-green" id="btn-complete-step" onclick="completeStep()">I did it! <span id="step-reward">+15 XP</span></button>
     </div>
     <div class="skip-line">Not ready? <a onclick="skipStep()">Skip this step - no penalty.</a> Bravery is a journey.</div>
+
+    <!-- Food Feelings & Explorer Notes -->
+    <div class="mission-notes-card" id="mission-notes-card">
+      <div class="mn-head">
+        <span class="mn-title">&#128221; Explorer Feelings & Food Notes</span>
+        <span class="mn-sub" id="mn-saved-hint" style="display:none;">&#10004; Saved to Food Log</span>
+      </div>
+      <div style="font-size:11px;color:var(--dim);margin-bottom:6px;">How does this food feel to your senses? Tap any that fit (optional):</div>
+      <div class="feeling-chips-row" id="mission-feeling-chips"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="text" class="spi pf-input" id="mission-note-input" placeholder="Notes (e.g. 'Crunchy and sweet', 'Smelled strong', 'Took a tiny lick')..." maxlength="140" oninput="saveMissionNotesLive()" />
+        <button class="btn btn-sm btn-cyan" onclick="saveMissionNotesLive(true)">Save</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -474,8 +588,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   </div>
 
   <div class="math-hub-head">
-    <div class="math-hub-title">&#128640; 99th-Percentile Math & Python Arcade</div>
-    <div class="math-hub-sub">
+    <div class="math-hub-title" id="math-hub-title">&#128640; 99th-Percentile Math & Python Arcade</div>
+    <div class="math-hub-sub" id="math-hub-sub">
       Train your brain with competition-grade math, real Python code snippets, and space logic puzzles.
       Every correct answer earns <strong>Space Credits</strong> to spend in your Rewards Chest!
     </div>
@@ -582,11 +696,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   </div>
 
   <div class="settings-block">
-    <h3>&#129518; Math Level Calibration</h3>
-    <p>Fine-tune the complexity of math distraction puzzles and arcade drills for your son.</p>
+    <h3>&#129518; Math &amp; Brain Calibration</h3>
+    <p>Select the appropriate challenge level for your child. Puzzles in missions and the Cosmic Brain Lab will instantly calibrate.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn btn-sm btn-cyan" id="m-diff-cadet" onclick="setMathDiff('cadet')">&#128640; Cadet Explorer (3rd/4th Grade Adv Math &amp; ELA Word Lab)</button>
       <button class="btn btn-sm btn-purple" id="m-diff-adv" onclick="setMathDiff('adv')">Advanced (6th/7th Grade)</button>
-      <button class="btn btn-sm btn-gold" id="m-diff-99" onclick="setMathDiff('99')">&#128293; 99th Percentile Master (Pre-Algebra & Sequences)</button>
+      <button class="btn btn-sm btn-gold" id="m-diff-99" onclick="setMathDiff('99')">&#128293; 99th Percentile Master (Pre-Algebra &amp; Code)</button>
     </div>
   </div>
 
@@ -625,10 +740,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
   <div class="settings-block">
     <h3>&#128121; Astronaut Profile</h3>
+    <p>Type your astronaut name to display on the main banner, and choose your avatar.</p>
     <div class="input-row">
       <input class="spi" id="astro-name-in" placeholder="Astronaut name..." maxlength="20" />
-      <button class="btn btn-cyan btn-sm" onclick="saveName()">Save</button>
+      <button class="btn btn-cyan btn-sm" onclick="saveName()">Save Name</button>
     </div>
+    <div id="name-save-status" style="margin-top:6px;font-size:11px;color:var(--green);font-weight:700;"></div>
     <div class="astro-row">
       <span style="font-size:11px;color:var(--dim);font-weight:700;">Pick astronaut:</span>
       <span class="ap" id="ap0" onclick="pickAstro(0,'&#x1F468;&#x200D;&#x1F680;')">&#x1F468;&#x200D;&#x1F680;</span>
@@ -640,14 +757,38 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   </div>
 
   <div class="settings-block">
-    <h3>&#128190; Save & Transfer Progress</h3>
-    <p>Want to play on another computer, laptop, or tablet? Export your save file here and import it on the other device so he keeps all his credits, custom rewards, and safe foods!</p>
+    <h3>&#128190; Save Vault &amp; Progress Protection</h3>
+    <p>Your game automatically saves across multiple browser backups and an internal database. To make sure you never lose progress, you can copy your save code in 1 click, restore previous backups, or export a file.</p>
+
+    <!-- Quick Status Badge -->
+    <div style="background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <span style="font-size:12px;color:var(--cyan);font-weight:700;">
+        &#9989; Active Save: <span id="save-status-summary">0 XP &bull; 0 Credits &bull; 0 Foods Logged</span>
+      </span>
+      <span style="font-size:10px;color:var(--dim);" id="save-last-timestamp">Auto-saved to 3 storage vaults</span>
+    </div>
+
+    <!-- Quick 1-Click Clipboard Actions -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      <button class="btn btn-gold btn-sm" onclick="copySaveCode()">&#128203; Copy Save Code (1-Click Backup)</button>
+      <button class="btn btn-cyan btn-sm" onclick="promptPasteSaveCode()">&#128229; Paste Save Code</button>
+      <button class="btn btn-purple btn-sm" onclick="scanAndShowBackupsUI()">&#128269; Scan Browser Backups</button>
+    </div>
+
+    <!-- File Export/Import -->
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button class="btn btn-cyan btn-sm" onclick="exportSaveFile()">&#11015; Export Save File</button>
-      <button class="btn btn-purple btn-sm" onclick="document.getElementById('import-file-input').click()">&#11014; Import Save File</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportSaveFile()">&#11015; Download Save File (.json)</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('import-file-input').click()">&#11014; Open Save File</button>
       <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="importSaveFile(event)"/>
     </div>
+    
     <div id="transfer-status" style="margin-top:8px;font-size:11px;color:var(--green);font-weight:700;"></div>
+    
+    <!-- Discovered Backups List -->
+    <div id="discovered-backups-box" style="display:none;margin-top:12px;background:rgba(0,0,0,0.4);border:1px dashed var(--border);border-radius:10px;padding:12px;">
+      <div style="font-size:11px;font-weight:800;color:var(--cyan);margin-bottom:8px;">DISCOVERED STORAGE BACKUPS:</div>
+      <div id="discovered-backups-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
   </div>
 
   <div class="settings-block">
@@ -668,6 +809,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   <div class="pop-title" id="pop-title">Step Complete!</div>
   <div class="pop-xp" id="pop-xp">+25 XP</div>
   <div class="pop-msg" id="pop-msg">Great job!</div>
+
+  <!-- Food Feelings & Note Section in Popup -->
+  <div class="pop-feelings-box">
+    <div class="pf-label">&#128221; How did it feel? (Optional)</div>
+    <div class="feeling-chips-row" id="pop-feeling-chips"></div>
+    <input type="text" class="spi pf-input" id="pop-note-input" placeholder="Type a quick note or sensory thought (optional)..." maxlength="120" />
+  </div>
+
   <button class="btn btn-cyan" onclick="closePopup()">Continue Mission</button>
 </div>
 
@@ -724,6 +873,27 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
     <div class="btn-row" style="margin-top:16px;">
       <button class="btn btn-gold" onclick="saveReward()">Save Reward</button>
       <button class="btn btn-ghost" onclick="closeAddReward()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Food Explorer Log Note Modal -->
+<div id="journal-note-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:115;backdrop-filter:blur(5px);padding:20px;overflow-y:auto;">
+  <div style="background:#0a1428;border:2px solid var(--cyan);border-radius:18px;max-width:460px;margin:50px auto;padding:24px;box-shadow:0 0 50px rgba(0,212,232,.3);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h2 style="font-size:16px;color:#fff;display:flex;align-items:center;gap:8px;" id="jmodal-title">
+        <span id="jmodal-emoji">&#127822;</span> <span id="jmodal-food-name">Food Note</span>
+      </h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeJournalNoteModal()">&times;</button>
+    </div>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:10px;">Select how this food felt or write sensory notes:</div>
+    <div class="feeling-chips-row" id="jmodal-feeling-chips"></div>
+    <div style="margin-top:12px;">
+      <textarea class="spi" id="jmodal-note-text" rows="3" placeholder="Write any notes, sensory thoughts, or how you felt about this food (e.g. 'I was nervous at first but it tasted like mild butter')..." style="width:100%;resize:vertical;"></textarea>
+    </div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn btn-cyan btn-sm" onclick="saveJournalNoteFromModal()">Save to Food Log</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeJournalNoteModal()">Cancel</button>
     </div>
   </div>
 </div>
@@ -895,51 +1065,187 @@ const DEFAULTS = {
 };
 
 const MASTER_KEY = 'food_galaxy_master_save';
+const BACKUP_KEY_LATEST = 'food_galaxy_backup_latest';
+const BACKUP_KEY_EMERGENCY = 'food_galaxy_emergency_backup';
+const BACKUP_KEY_LEGACY = 'fge_v8';
 
-let S = loadState();
-let mission = null;
+// Evaluates progress level of any save object to find the most complete backup
+function scoreSave(data) {
+  if (!data || typeof data !== 'object') return -1;
+  const xp = Number(data.xp) || 0;
+  const credits = Number(data.credits) || 0;
+  const journalLen = Array.isArray(data.journal) ? data.journal.length : 0;
+  const targetLen = Array.isArray(data.targetFoods) ? data.targetFoods.length : 0;
+  const mathSolved = Number(data.mathSolvedCount) || 0;
+  const streak = Number(data.streak) || 0;
+  return (xp * 10) + (credits * 5) + (journalLen * 50) + (targetLen * 20) + (mathSolved * 10) + (streak * 5);
+}
+
+// Scans all browser keys and session memory for any Food Galaxy save
+function scanStorageBackups() {
+  const found = [];
+  const checkedKeys = new Set();
+  const knownKeys = [
+    MASTER_KEY,
+    BACKUP_KEY_LATEST,
+    BACKUP_KEY_EMERGENCY,
+    'food_galaxy_backup_hourly',
+    'fge_v8', 'fge_v7', 'fge_v6', 'fge_v5', 'foodGalaxy_v3'
+  ];
+
+  // 1. Scan known keys in localStorage
+  knownKeys.forEach(k => {
+    checkedKeys.add(k);
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          found.push({ key: k, source: 'localStorage', data: p, score: scoreSave(p) });
+        }
+      }
+    } catch(e) {}
+  });
+
+  // 2. Scan all other localStorage keys
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !checkedKeys.has(k) && (k.includes('food') || k.includes('galaxy') || k.includes('fge'))) {
+        checkedKeys.add(k);
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              found.push({ key: k, source: 'localStorage', data: p, score: scoreSave(p) });
+            }
+          }
+        } catch(e) {}
+      }
+    }
+  } catch(e) {}
+
+  // 3. Scan sessionStorage
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && (k.includes('food') || k.includes('galaxy') || k.includes('fge') || k === MASTER_KEY)) {
+        try {
+          const raw = sessionStorage.getItem(k);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              found.push({ key: k, source: 'sessionStorage', data: p, score: scoreSave(p) });
+            }
+          }
+        } catch(e) {}
+      }
+    }
+  } catch(e) {}
+
+  found.sort((a, b) => b.score - a.score);
+  return found;
+}
+
+// IndexedDB Multi-Layer Persistence
+const DB_NAME = 'FoodGalaxyDB';
+const DB_STORE = 'saves';
+
+function openSaveDB(callback) {
+  try {
+    if (!window.indexedDB) return;
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = function(e) {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) {
+        db.createObjectStore(DB_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = function(e) {
+      callback(e.target.result);
+    };
+  } catch(e) {}
+}
+
+function saveToIndexedDB(data) {
+  openSaveDB(db => {
+    try {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      const store = tx.objectStore(DB_STORE);
+      store.put({ id: 'current', data: JSON.parse(JSON.stringify(data)), savedAt: Date.now() });
+    } catch(e) {}
+  });
+}
+
+function checkIndexedDBRecovery() {
+  if (scoreSave(S) > 0) return;
+  openSaveDB(db => {
+    try {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const store = tx.objectStore(DB_STORE);
+      const req = store.get('current');
+      req.onsuccess = function() {
+        if (req.result && req.result.data) {
+          const idbData = req.result.data;
+          if (scoreSave(idbData) > scoreSave(S)) {
+            S = { ...DEFAULTS, ...idbData };
+            save();
+            updateHUD();
+            buildGalaxy();
+            renderJournal();
+            renderAchs();
+            renderRewards();
+            updateSaveVaultSummary();
+            const banner = document.getElementById('recovery-alert-banner');
+            const msg = document.getElementById('rec-banner-msg');
+            if (banner && msg) {
+              msg.textContent = `Auto-restored save from browser database with ${S.xp} XP and ${S.credits} Credits!`;
+              banner.style.display = 'flex';
+            }
+          }
+        }
+      };
+    } catch(e) {}
+  });
+}
 
 function loadState() {
   try {
-    let raw = localStorage.getItem(MASTER_KEY);
-    if (!raw) {
-      // Check legacy keys in order to recover any previously added foods or settings
-      const legacy = ['fge_v8', 'fge_v7', 'fge_v6', 'fge_v5', 'foodGalaxy_v3'];
-      for (const k of legacy) {
-        const val = localStorage.getItem(k);
-        if (val) {
-          try {
-            const p = JSON.parse(val);
-            if (p && (p.safeFoods || p.targetFoods || p.xp || p.credits)) {
-              raw = val;
-              break;
-            }
-          } catch(err) {}
-        }
-      }
-    }
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      const merged = { ...DEFAULTS, ...parsed };
-      // Preserve safeFoods array
-      if (Array.isArray(parsed.safeFoods) && parsed.safeFoods.length > 0) {
-        merged.safeFoods = parsed.safeFoods;
-      }
-      // Preserve targetFoods array
-      if (Array.isArray(parsed.targetFoods)) {
-        merged.targetFoods = parsed.targetFoods;
-      }
-      // Preserve mathDiff calibration
-      if (parsed.mathDiff) {
-        merged.mathDiff = parsed.mathDiff;
-      }
-      // Preserve custom rewards (stripping old stock presets)
-      if (Array.isArray(parsed.rewards)) {
-        merged.rewards = parsed.rewards.filter(r => !['r1','r2','r3','r4','r5'].includes(r.id));
-      }
-      // Lock into master save
-      localStorage.setItem(MASTER_KEY, JSON.stringify(merged));
+    const backups = scanStorageBackups();
+    if (backups.length > 0 && backups[0].score > 0) {
+      const best = backups[0].data;
+      const merged = { ...DEFAULTS, ...best };
+      if (Array.isArray(best.safeFoods) && best.safeFoods.length > 0) merged.safeFoods = best.safeFoods;
+      if (Array.isArray(best.targetFoods)) merged.targetFoods = best.targetFoods;
+      if (best.mathDiff) merged.mathDiff = best.mathDiff;
+      if (Array.isArray(best.rewards)) merged.rewards = best.rewards.filter(r => !['r1','r2','r3','r4','r5'].includes(r.id));
+      if (Array.isArray(best.journal)) merged.journal = best.journal;
+      if (best.missionStats && typeof best.missionStats === 'object') merged.missionStats = best.missionStats;
+
+      try {
+        const json = JSON.stringify(merged);
+        localStorage.setItem(MASTER_KEY, json);
+        localStorage.setItem(BACKUP_KEY_LATEST, json);
+        localStorage.setItem(BACKUP_KEY_LEGACY, json);
+        sessionStorage.setItem(MASTER_KEY, json);
+      } catch(e) {}
+
+      saveToIndexedDB(merged);
       return merged;
+    }
+
+    const rawMaster = localStorage.getItem(MASTER_KEY);
+    if (rawMaster) {
+      try {
+        const p = JSON.parse(rawMaster);
+        if (p && typeof p === 'object') {
+          const merged = { ...DEFAULTS, ...p };
+          if (Array.isArray(p.safeFoods) && p.safeFoods.length > 0) merged.safeFoods = p.safeFoods;
+          if (Array.isArray(p.targetFoods)) merged.targetFoods = p.targetFoods;
+          return merged;
+        }
+      } catch(e) {}
     }
   } catch(e) {
     console.warn("Storage load error:", e);
@@ -947,9 +1253,35 @@ function loadState() {
   return { ...DEFAULTS };
 }
 
+let S = loadState();
+window.S = S;
+let mission = null;
+
 function save() {
   try {
-    localStorage.setItem(MASTER_KEY, JSON.stringify(S));
+    if (!S) return;
+    const json = JSON.stringify(S);
+
+    // ANTI-OVERWRITE SAFETY PROTECTION:
+    // If S has score 0 (blank state), but existing storage has real progress,
+    // do NOT silently overwrite! Keep existing save safe in emergency backup!
+    try {
+      const existingRaw = localStorage.getItem(MASTER_KEY);
+      if (existingRaw) {
+        const existing = JSON.parse(existingRaw);
+        if (scoreSave(existing) > scoreSave(S) && scoreSave(S) === 0) {
+          localStorage.setItem(BACKUP_KEY_EMERGENCY, existingRaw);
+        }
+      }
+    } catch(e) {}
+
+    localStorage.setItem(MASTER_KEY, json);
+    localStorage.setItem(BACKUP_KEY_LATEST, json);
+    localStorage.setItem(BACKUP_KEY_LEGACY, json);
+    try { sessionStorage.setItem(MASTER_KEY, json); } catch(e) {}
+
+    saveToIndexedDB(S);
+    updateSaveVaultSummary();
   } catch(e) {
     console.warn("Storage save error:", e);
   }
@@ -998,7 +1330,9 @@ function updateHUD(){
   document.getElementById('s-streak').textContent=S.streak;
   document.getElementById('s-level').textContent=S.level;
   document.getElementById('s-math-pts').textContent=S.mathSolvedCount;
-  document.getElementById('hud-astro').textContent=S.astronaut;
+  document.getElementById('hud-astro').textContent=S.astronaut||'\u{1F468}\u200D\u{1F680}';
+  const nameEl = document.getElementById('hud-name');
+  if (nameEl) nameEl.textContent = S.astronautName || 'Astronaut';
   const cur=xpForLevel(S.level), nxt=xpForLevel(S.level+1);
   const pct=Math.min(100,((S.xp-cur)/(nxt-cur))*100);
   document.getElementById('xp-fill').style.width=pct+'%';
@@ -1420,8 +1754,296 @@ function genLogicPuzzle() {
   return p();
 }
 
-// 4. Master Brain Puzzle Dispatcher
+// 4. Cadet Generator (Advanced 3rd/4th Grade Math, ELA Word Lab & Beginner Code)
+function genCadetProblem(mode=null) {
+  let pool = ['mult_div', 'mental_math', 'fraction', 'pattern', 'synonym', 'antonym', 'scramble', 'analogy', 'grammar', 'riddle', 'kid_code'];
+  if (mode === 'math') {
+    pool = ['mult_div', 'mental_math', 'fraction', 'pattern'];
+  } else if (mode === 'python') {
+    pool = ['kid_code'];
+  } else if (mode === 'logic') {
+    pool = ['synonym', 'antonym', 'scramble', 'analogy', 'grammar', 'riddle'];
+  }
+  const chosenCat = pool[Math.floor(Math.random() * pool.length)];
+
+  if (chosenCat === 'mult_div') {
+    const isMult = Math.random() > 0.45;
+    if (isMult) {
+      const a = [6, 7, 8, 9, 11, 12][Math.floor(Math.random() * 6)];
+      const b = [4, 5, 6, 7, 8, 9, 12][Math.floor(Math.random() * 7)];
+      const ans = a * b;
+      return {
+        cat: '✖️ CADET MULTIPLICATION',
+        eq: `${a} \u00D7 ${b} = ?`,
+        hint: 'Multiplication facts',
+        ans: String(ans),
+        distractors: [String(ans - a), String(ans + b), String(ans - 2), String(ans + 10)],
+        isCode: false
+      };
+    } else {
+      const b = [4, 6, 7, 8, 9][Math.floor(Math.random() * 5)];
+      const ans = [5, 6, 7, 8, 9, 12][Math.floor(Math.random() * 6)];
+      const a = b * ans;
+      return {
+        cat: '➗ CADET DIVISION',
+        eq: `${a} \u00F7 ${b} = ?`,
+        hint: `What times ${b} equals ${a}?`,
+        ans: String(ans),
+        distractors: [String(ans - 1), String(ans + 1), String(ans + 2), String(Math.max(2, ans - 3))],
+        isCode: false
+      };
+    }
+  }
+
+  if (chosenCat === 'mental_math') {
+    const sub = Math.floor(Math.random() * 3);
+    if (sub === 0) {
+      const a = [5, 6, 7, 8][Math.floor(Math.random() * 4)];
+      const b = [4, 5, 6][Math.floor(Math.random() * 3)];
+      const c = Math.floor(Math.random() * 15) + 5;
+      const ans = a * b + c;
+      return {
+        cat: '🧠 2-STEP MENTAL MATH',
+        eq: `(${a} \u00D7 ${b}) + ${c} = ?`,
+        hint: 'Multiply first, then add',
+        ans: String(ans),
+        distractors: [String(ans - 10), String(ans + 10), String(ans - 4), String(ans + 5)],
+        isCode: false
+      };
+    } else if (sub === 1) {
+      const x = [25, 35, 45, 55, 65, 75, 18, 24, 36][Math.floor(Math.random() * 9)];
+      const ans = 100 - x;
+      return {
+        cat: '🧠 SPEED SUBTRACTION',
+        eq: `100 \u2212 ${x} = ?`,
+        hint: 'Subtract from 100',
+        ans: String(ans),
+        distractors: [String(ans - 10), String(ans + 10), String(ans + 2), String(ans - 5)],
+        isCode: false
+      };
+    } else {
+      const types = [
+        { q: "3 quarters + 2 dimes = ? cents", a: "95", d: ["85", "75", "100"] },
+        { q: "Minutes in 2 and a half hours = ?", a: "150", d: ["120", "140", "160"] },
+        { q: "4 nickels + 3 dimes = ? cents", a: "50", d: ["40", "45", "60"] },
+        { q: "Days in 6 weeks = ?", a: "42", d: ["36", "40", "48"] },
+        { q: "Seconds in 4 minutes = ?", a: "240", d: ["200", "220", "260"] }
+      ];
+      const t = types[Math.floor(Math.random() * types.length)];
+      return {
+        cat: '⏱️ CADET MEASUREMENTS',
+        eq: t.q,
+        hint: 'Units & Mental Math',
+        ans: t.a,
+        distractors: t.d,
+        isCode: false
+      };
+    }
+  }
+
+  if (chosenCat === 'fraction') {
+    const list = [
+      { q: "Half of 36 = ?", a: "18", d: ["16", "14", "19"] },
+      { q: "1/3 of 27 = ?", a: "9", d: ["8", "7", "12"] },
+      { q: "1/4 of 48 = ?", a: "12", d: ["14", "16", "10"] },
+      { q: "1/5 of 45 = ?", a: "9", d: ["8", "15", "10"] },
+      { q: "Which fraction is the LARGEST?", a: "1/2", d: ["1/4", "1/8", "1/10"] },
+      { q: "Half of 50 + 15 = ?", a: "40", d: ["35", "45", "30"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '🍰 FRACTION EXPLORER',
+      eq: item.q,
+      hint: 'Parts of a whole',
+      ans: item.a,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'pattern') {
+    const patterns = [
+      { s: [6, 12, 18, 24], ans: "30", hint: "Counting by 6s", d: ["28", "32", "36"] },
+      { s: [7, 14, 21, 28], ans: "35", hint: "Counting by 7s", d: ["34", "36", "42"] },
+      { s: [8, 16, 24, 32], ans: "40", hint: "Counting by 8s", d: ["38", "42", "48"] },
+      { s: [100, 85, 70, 55], ans: "40", hint: "Subtracting 15 each time", d: ["45", "35", "50"] },
+      { s: [2, 4, 8, 16], ans: "32", hint: "Doubling each number", d: ["24", "30", "64"] },
+      { s: [3, 9, 27], ans: "81", hint: "Multiply by 3", d: ["54", "72", "90"] }
+    ];
+    const p = patterns[Math.floor(Math.random() * patterns.length)];
+    return {
+      cat: '🔍 CADET NUMBER PATTERNS',
+      eq: `${p.s.join(', ')}, ?`,
+      hint: p.hint,
+      ans: p.ans,
+      distractors: p.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'synonym') {
+    const list = [
+      { w: "VAST", ans: "Immense", d: ["Tiny", "Crowded", "Weak"] },
+      { w: "COURAGEOUS", ans: "Brave", d: ["Timid", "Quiet", "Careful"] },
+      { w: "SWIFT", ans: "Rapid", d: ["Sluggish", "Heavy", "Rough"] },
+      { w: "BRILLIANT", ans: "Luminous", d: ["Dull", "Cloudy", "Cold"] },
+      { w: "ESSENTIAL", ans: "Necessary", d: ["Extra", "Optional", "Simple"] },
+      { w: "DISCOVER", ans: "Uncover", d: ["Conceal", "Forget", "Lose"] },
+      { w: "ANCIENT", ans: "Extremely Old", d: ["Modern", "Brand New", "Young"] },
+      { w: "PERILOUS", ans: "Dangerous", d: ["Safe", "Peaceful", "Simple"] },
+      { w: "GENEROUS", ans: "Giving", d: ["Selfish", "Greedy", "Mean"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '📖 ELA: SYNONYMS',
+      eq: `What is a SYNONYM for "${item.w}"?`,
+      hint: 'A word with a similar meaning',
+      ans: item.ans,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'antonym') {
+    const list = [
+      { w: "EXPAND", ans: "Contract", d: ["Enlarge", "Stretch", "Begin"] },
+      { w: "HAZARDOUS", ans: "Safe", d: ["Risky", "Dark", "Loud"] },
+      { w: "GLOOMY", ans: "Cheerful", d: ["Dreary", "Shadowy", "Serious"] },
+      { w: "GENEROUS", ans: "Selfish", d: ["Giving", "Kind", "Helpful"] },
+      { w: "GIGANTIC", ans: "Miniature", d: ["Enormous", "Towering", "Solid"] },
+      { w: "FIERCE", ans: "Gentle", d: ["Wild", "Angry", "Strong"] },
+      { w: "FREQUENT", ans: "Rare", d: ["Often", "Daily", "Usual"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '📖 ELA: ANTONYMS',
+      eq: `What is the OPPOSITE (Antonym) of "${item.w}"?`,
+      hint: 'A word with the opposite meaning',
+      ans: item.ans,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'scramble') {
+    const list = [
+      { scrambled: "L A N E T P", ans: "PLANET", d: ["PLANTS", "PLATE", "PLENTY"] },
+      { scrambled: "C K E T O R", ans: "ROCKET", d: ["POCKET", "ROBOT", "CORK"] },
+      { scrambled: "L A X G A Y", ans: "GALAXY", d: ["GLASS", "GREAT", "GLOW"] },
+      { scrambled: "M I N O I S S", ans: "MISSION", d: ["MINING", "MOTION", "MANSION"] },
+      { scrambled: "T R B O I", ans: "ORBIT", d: ["ROBOT", "BIRTH", "BOOT"] },
+      { scrambled: "E T C O M", ans: "COMET", d: ["METEOR", "COUNT", "COME"] },
+      { scrambled: "T A N O U S T R A", ans: "ASTRONAUT", d: ["ASTEROID", "STARSHIP", "ATLANTIS"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '🔤 WORD SCRAMBLE',
+      eq: `Unscramble the space word:\n[ ${item.scrambled} ]`,
+      hint: 'Rearrange the letters!',
+      ans: item.ans,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'analogy') {
+    const list = [
+      { q: "Sun is to Day as Moon is to ___", ans: "Night", d: ["Stars", "Sky", "Light"] },
+      { q: "Doctor is to Hospital as Astronaut is to ___", ans: "Spaceship", d: ["Airplane", "Moon", "Laboratory"] },
+      { q: "Bird is to Sky as Fish is to ___", ans: "Water", d: ["Nest", "Ship", "Sand"] },
+      { q: "Author is to Book as Artist is to ___", ans: "Painting", d: ["Library", "Paper", "Color"] },
+      { q: "Puppy is to Dog as Kitten is to ___", ans: "Cat", d: ["Mouse", "Paw", "Fur"] },
+      { q: "Warm is to Hot as Cool is to ___", ans: "Freezing", d: ["Boiling", "Sunny", "Ice"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '🧩 WORD ANALOGIES',
+      eq: item.q,
+      hint: 'Find the matching relationship',
+      ans: item.ans,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'grammar') {
+    const list = [
+      { q: "In 'The rocket flew quickly', what is QUICKLY?", ans: "Adverb", d: ["Noun", "Verb", "Adjective"] },
+      { q: "In 'Jupiter is a giant planet', what is PLANET?", ans: "Noun", d: ["Verb", "Adjective", "Pronoun"] },
+      { q: "In 'He tasted the sweet cracker', what is SWEET?", ans: "Adjective", d: ["Noun", "Verb", "Adverb"] },
+      { q: "In 'Astronauts explore the cosmos', what is EXPLORE?", ans: "Verb", d: ["Noun", "Adjective", "Preposition"] },
+      { q: "Which word is PLURAL?", ans: "Satellites", d: ["Planet", "Astronaut", "Telescope"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '📚 GRAMMAR & SPEECH',
+      eq: item.q,
+      hint: 'Noun, Verb, Adjective, or Adverb?',
+      ans: item.ans,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  if (chosenCat === 'riddle') {
+    const list = [
+      { q: "I have a face and two hands, but no arms or legs. What am I?", ans: "A clock", d: ["A mirror", "A robot", "A watchtower"] },
+      { q: "What gets wetter the more it dries?", ans: "A towel", d: ["A sponge", "Water", "Rain"] },
+      { q: "I have keys but no locks, and space but no room. What am I?", ans: "A keyboard", d: ["A rocket", "A piano", "A toolbox"] },
+      { q: "What has words, but never speaks?", ans: "A book", d: ["A phone", "A computer", "A statue"] },
+      { q: "The more of me you take, the more you leave behind. What am I?", ans: "Footsteps", d: ["Breaths", "Minutes", "Coins"] }
+    ];
+    const item = list[Math.floor(Math.random() * list.length)];
+    return {
+      cat: '💡 CLEVER RIDDLE',
+      eq: item.q,
+      hint: 'Think carefully outside the box!',
+      ans: item.ans,
+      distractors: item.d,
+      isCode: false
+    };
+  }
+
+  // kid_code
+  const codes = [
+    { code: 'print("Blastoff!")', ans: '"Blastoff!"', d: ['Blastoff', '"Rocket"', 'Error'] },
+    { code: 'stars = 5\nstars += 4\nprint(stars)', ans: '9', d: ['5', '4', '1'] },
+    { code: 'crew = ["Ace", "Leo", "Max"]\nprint(crew[0])', ans: '"Ace"', d: ['"Leo"', '"Max"', '3'] },
+    { code: 'fuel = 10\nprint(fuel > 5)', ans: 'True', d: ['False', '10', '5'] },
+    { code: 'name = "Nova"\nprint(f"Hero: {name}")', ans: '"Hero: Nova"', d: ['"Hero: name"', '"Nova"', 'Hero'] }
+  ];
+  const item = codes[Math.floor(Math.random() * codes.length)];
+  return {
+    cat: '🐍 CADET PYTHON CODE',
+    eq: item.code,
+    hint: 'What output will print?',
+    ans: item.ans,
+    distractors: item.d,
+    isCode: true
+  };
+}
+
+// 5. Master Brain Puzzle Dispatcher
 function genBrainPuzzle(mode=null) {
+  if (S.mathDiff === 'cadet') {
+    const problem = genCadetProblem(mode);
+    const validDistractors = [...new Set(problem.distractors)]
+      .filter(d => String(d) !== String(problem.ans))
+      .slice(0, 3);
+    while (validDistractors.length < 3) {
+      validDistractors.push("None of these");
+    }
+    const choices = [problem.ans, ...validDistractors].sort(() => Math.random() - 0.5);
+    return {
+      cat: problem.cat,
+      eq: problem.eq,
+      hint: problem.hint,
+      ans: String(problem.ans),
+      choices: choices.map(String),
+      isCode: !!problem.isCode
+    };
+  }
+
   let chosen = mode;
   if (!chosen || chosen === 'all') {
     const r = Math.random();
@@ -1678,8 +2300,11 @@ function submitDistractionAnswer(choiceIdx, btn) {
   if (chosenVal === distractProblem.ans) {
     btn.classList.add('correct');
     sndMathStreak();
-    S.credits += 8;
-    gainXP(35);
+    const isSafe = mission && mission.isSafe;
+    const bonusCred = isSafe ? 0 : 8;
+    const bonusXP = isSafe ? 2 : 35;
+    S.credits += bonusCred;
+    gainXP(bonusXP);
     S.mathSolvedCount++;
     save(); checkAchs(); updateHUD();
     spawnParticles('\u{26A1}');
@@ -1705,17 +2330,47 @@ function setMathDiff(d) {
 }
 
 function updateMathDiffUI() {
+  const cadet = document.getElementById('m-diff-cadet');
   const adv = document.getElementById('m-diff-adv');
   const m99 = document.getElementById('m-diff-99');
-  if (adv && m99) {
-    const isAdv = (S.mathDiff === 'adv');
-    adv.style.borderColor = isAdv ? 'var(--cyan)' : 'transparent';
-    adv.style.background = isAdv ? 'rgba(0,212,232,.3)' : 'rgba(155,89,182,.15)';
-    adv.style.color = isAdv ? 'var(--cyan)' : 'var(--dim)';
+  const cur = S.mathDiff || '99';
 
-    m99.style.borderColor = !isAdv ? 'var(--gold)' : 'transparent';
-    m99.style.background = !isAdv ? 'rgba(241,196,15,.3)' : 'rgba(241,196,15,.1)';
-    m99.style.color = !isAdv ? 'var(--gold)' : 'var(--dim)';
+  if (cadet) {
+    const isCadet = (cur === 'cadet');
+    cadet.style.borderColor = isCadet ? 'var(--cyan)' : 'transparent';
+    cadet.style.background = isCadet ? 'rgba(0,212,232,.35)' : 'rgba(0,212,232,.12)';
+    cadet.style.color = isCadet ? 'var(--cyan)' : 'var(--dim)';
+    cadet.style.transform = isCadet ? 'scale(1.03)' : 'none';
+  }
+  if (adv) {
+    const isAdv = (cur === 'adv');
+    adv.style.borderColor = isAdv ? 'var(--purple)' : 'transparent';
+    adv.style.background = isAdv ? 'rgba(155,89,182,.35)' : 'rgba(155,89,182,.12)';
+    adv.style.color = isAdv ? '#d7bde2' : 'var(--dim)';
+    adv.style.transform = isAdv ? 'scale(1.03)' : 'none';
+  }
+  if (m99) {
+    const is99 = (cur === '99');
+    m99.style.borderColor = is99 ? 'var(--gold)' : 'transparent';
+    m99.style.background = is99 ? 'rgba(241,196,15,.35)' : 'rgba(241,196,15,.12)';
+    m99.style.color = is99 ? 'var(--gold)' : 'var(--dim)';
+    m99.style.transform = is99 ? 'scale(1.03)' : 'none';
+  }
+
+  // Dynamically update Brain Lab Hub header
+  const hubTitle = document.getElementById('math-hub-title');
+  const hubSub = document.getElementById('math-hub-sub');
+  if (hubTitle && hubSub) {
+    if (cur === 'cadet') {
+      hubTitle.innerHTML = '&#128640; Cadet Brain Lab: 3rd/4th Grade Adv Math &amp; ELA Word Lab';
+      hubSub.innerHTML = 'Calibrated for sharp 3rd/4th graders: multiplication facts, fast division, ELA vocabulary, word scrambles, analogies, and kid coding! Earn <strong>Space Credits</strong> for your chest.';
+    } else if (cur === 'adv') {
+      hubTitle.innerHTML = '&#128640; Advanced Math &amp; Python Lab (6th/7th Grade)';
+      hubSub.innerHTML = 'Multi-step pre-algebra, exponents, Python loops, and logic riddles. Earn <strong>Space Credits</strong> for your chest.';
+    } else {
+      hubTitle.innerHTML = '&#128640; 99th-Percentile Math &amp; Python Arcade';
+      hubSub.innerHTML = 'Competition-grade AMC 8 math, variables-on-both-sides equations, real Python RPG scripts, and binary ciphers. Earn <strong>Space Credits</strong> for your chest.';
+    }
   }
 }
 
@@ -1797,15 +2452,100 @@ function mkCard(food,type,locked,zone,minLvl){
   const best=Math.min(stat.best,STEPS.length);
   const stars='\u2B50'.repeat(best)+'\u2606'.repeat(STEPS.length-best);
   if(food.protein) card.innerHTML+=`<div class="protein-badge">&#x1F4AA; Protein</div>`;
+  const actionText = isTarget 
+    ? '&#x1F680; Explore &bull; Big XP & Credits!' 
+    : 'Practice &bull; 1 XP &bull; 0 Credits';
   card.innerHTML+=`
     ${locked?`<div class="card-lock">\u{1F512}</div>`:''}
     <span class="card-emoji">${food.emoji||'\u{1F37D}'}</span>
     ${zone?`<div class="card-zone${isTarget?' explore':''}">${zone}</div>`:''}
     <div class="card-name">${food.name}</div>
-    ${best>0?`<div class="card-stars">${stars}</div>`:locked?`<div class="card-unlock">Unlocks at Level ${minLvl}</div>`:`<div class="card-action">${isTarget?'&#x1F680; Explore this food':'Tap to start mission'}</div>`}
+    ${best>0?`<div class="card-stars">${stars}</div>`:locked?`<div class="card-unlock">Unlocks at Level ${minLvl}</div>`:`<div class="card-action">${actionText}</div>`}
   `;
   if(!locked) card.onclick=()=>{sndClick();startMission(food,type==='safe');};
   return card;
+}
+
+// ═══════════════════════════════
+// FOOD FEELINGS & SENSORY NOTES SYSTEM
+// ═══════════════════════════════
+const FEELING_OPTIONS = [
+  '😋 Liked it!',
+  '😐 It was okay',
+  '😖 Not for me yet',
+  '🏆 Proud I tried!',
+  '⚡ Super crunchy',
+  '🌊 Soft / Squishy',
+  '👃 Smelled good',
+  '👃 Strong smell',
+  '🧊 Cold / Cool',
+  '🔥 Warm / Spicy'
+];
+
+let missionCurrentFeeling = '';
+let popCurrentFeeling = '';
+let modalEditingIndex = -1;
+let modalCurrentFeeling = '';
+
+function renderFeelingChips(containerId, activeVal, onClickFnName) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const current = (activeVal || '').trim();
+  container.innerHTML = FEELING_OPTIONS.map(opt => {
+    const isAct = (current === opt);
+    return `<button type="button" class="feeling-chip${isAct ? ' active' : ''}" onclick="${onClickFnName}('${opt.replace(/'/g, "\\'")}')">${opt}</button>`;
+  }).join('');
+}
+
+function saveFoodNote(foodName, reaction, note, emoji, isSafe, protein) {
+  if (!foodName) return;
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  let entry = S.journal.find(j => j.name === foodName);
+  if (!entry) {
+    const stat = S.missionStats[foodName] || { best: 0 };
+    entry = {
+      name: foodName,
+      emoji: emoji || '\u{1F37D}',
+      best: stat.best,
+      date: today,
+      isSafe: !!isSafe,
+      protein: !!protein,
+      reaction: reaction || '',
+      note: (note || '').trim()
+    };
+    S.journal.unshift(entry);
+  } else {
+    if (reaction !== undefined) entry.reaction = reaction;
+    if (note !== undefined) entry.note = (note || '').trim();
+    entry.date = today;
+  }
+  save();
+}
+
+function selectMissionFeeling(val) {
+  missionCurrentFeeling = (missionCurrentFeeling === val) ? '' : val;
+  renderFeelingChips('mission-feeling-chips', missionCurrentFeeling, 'selectMissionFeeling');
+  saveMissionNotesLive(true);
+}
+
+function saveMissionNotesLive(showHint=false) {
+  if (!mission || !mission.food) return;
+  const noteEl = document.getElementById('mission-note-input');
+  const noteVal = noteEl ? noteEl.value : '';
+  saveFoodNote(mission.food.name, missionCurrentFeeling, noteVal, mission.food.emoji, mission.isSafe, mission.food.protein);
+  if (showHint) {
+    const hint = document.getElementById('mn-saved-hint');
+    if (hint) {
+      hint.style.display = 'inline';
+      clearTimeout(hint._timer);
+      hint._timer = setTimeout(() => { hint.style.display = 'none'; }, 2200);
+    }
+  }
+}
+
+function selectPopFeeling(val) {
+  popCurrentFeeling = (popCurrentFeeling === val) ? '' : val;
+  renderFeelingChips('pop-feeling-chips', popCurrentFeeling, 'selectPopFeeling');
 }
 
 // ═══════════════════════════════
@@ -1817,37 +2557,54 @@ function startMission(food,isSafe){
 }
 
 function renderMission(){
-  const {food,stepIndex}=mission;
+  const {food,stepIndex,isSafe}=mission;
   const step=STEPS[stepIndex];
   document.getElementById('mission-heading').textContent=`Mission: ${food.name}`;
   document.getElementById('mission-counter').textContent=`Step ${stepIndex+1} of ${STEPS.length}`;
   document.getElementById('food-big-emoji').textContent=food.emoji||'\u{1F37D}';
   document.getElementById('food-big-name').textContent=food.name;
-  document.getElementById('food-big-type').textContent=mission.isSafe?'Safe Food Practice':'Exploration Mission';
+  document.getElementById('food-big-type').textContent=isSafe?'Safe Food Practice (0 Credits)':'Exploration Mission (Earns Credits!)';
   document.getElementById('food-why').textContent=food.why||'';
 
   document.getElementById('steps-row').innerHTML=STEPS.map((s,i)=>{
     const done=i<stepIndex,active=i===stepIndex;
+    const pts = isSafe ? (i===4 ? '+2 XP' : '+1 XP') : `+${s.xp} XP`;
     return `<div class="step-node">
       <div class="step-dot ${done?'done':active?'active':''}">${done?'\u2705':s.emoji}</div>
       <div class="step-name ${done?'done':active?'active':''}">${s.label}</div>
-      <div class="step-pts">+${s.xp} XP</div>
+      <div class="step-pts">${pts}</div>
     </div>`;
   }).join('');
 
   document.getElementById('ch-label').textContent=`Step ${stepIndex+1} - ${step.label}`;
   document.getElementById('ch-text').innerHTML=step.text(food.name);
   document.getElementById('ch-tip').textContent=step.tip;
-  document.getElementById('step-reward').textContent=`(+${step.xp} XP, +${step.cr} Credits)`;
+
+  const stepRewardText = isSafe 
+    ? `(+${stepIndex===4 ? 2 : 1} XP, 0 Credits - Practice Food)` 
+    : `(+${step.xp} XP, +${step.cr} Credits)`;
+  document.getElementById('step-reward').textContent = stepRewardText;
+
+  // Food feelings & notes in mission
+  const existingEntry = S.journal.find(j => j.name === food.name);
+  missionCurrentFeeling = existingEntry ? (existingEntry.reaction || '') : '';
+  renderFeelingChips('mission-feeling-chips', missionCurrentFeeling, 'selectMissionFeeling');
+  const noteIn = document.getElementById('mission-note-input');
+  if (noteIn) noteIn.value = existingEntry ? (existingEntry.note || '') : '';
+  const hint = document.getElementById('mn-saved-hint');
+  if (hint) hint.style.display = 'none';
 
   // Hide any lingering distraction card
   document.getElementById('distraction-card').classList.remove('active');
 
   // Highlight 5-Second Math Distraction for steps 4 & 5 (Lips and Taste)
   const distBtn = document.getElementById('btn-timed-distraction');
-  if (stepIndex >= 3) {
+  if (isSafe) {
     distBtn.style.display = 'inline-block';
-    distBtn.innerHTML = `&#127919; 5-Second Math Distraction ${step.label} (+Bonus XP)`;
+    distBtn.innerHTML = `&#127919; 5-Second Brain Focus Touch (Practice)`;
+  } else if (stepIndex >= 3) {
+    distBtn.style.display = 'inline-block';
+    distBtn.innerHTML = `&#127919; 5-Second Math Distraction ${step.label} (+8 Bonus Credits)`;
   } else {
     distBtn.style.display = 'inline-block';
     distBtn.innerHTML = `&#127919; 5-Second Math Distraction Touch`;
@@ -1855,19 +2612,40 @@ function renderMission(){
 }
 
 function completeStep(){
-  const {food,stepIndex}=mission;
+  const {food,stepIndex,isSafe}=mission;
   const step=STEPS[stepIndex];
   if(!S.missionStats[food.name]) S.missionStats[food.name]={best:0};
   const prevBest = S.missionStats[food.name].best;
   S.missionStats[food.name].best=Math.max(prevBest,stepIndex+1);
   const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const ji=S.journal.findIndex(j=>j.name===food.name);
-  const entry={name:food.name,emoji:food.emoji||'\u{1F37D}',best:stepIndex+1,date:today,isSafe:mission.isSafe,protein:!!food.protein};
+  const prevReaction = (ji>=0 && S.journal[ji].reaction) || missionCurrentFeeling || '';
+  const prevNote = (ji>=0 && S.journal[ji].note) || (document.getElementById('mission-note-input') ? document.getElementById('mission-note-input').value.trim() : '') || '';
+  const entry={
+    name:food.name,
+    emoji:food.emoji||'\u{1F37D}',
+    best:Math.max(prevBest,stepIndex+1),
+    date:today,
+    isSafe:isSafe,
+    protein:!!food.protein,
+    reaction:prevReaction,
+    note:prevNote
+  };
   if(ji>=0) S.journal[ji]=entry; else S.journal.unshift(entry);
-  // Safe foods that have already hit this step give minimal XP (they're practiced, not new)
-  const isRepeat = mission.isSafe && prevBest >= (stepIndex+1);
-  const xpGain  = isRepeat ? 3  : step.xp;
-  const crGain  = isRepeat ? 1  : step.cr;
+
+  // Safe foods give minimal XP and ZERO credits to prevent farming rewards with familiar foods!
+  // Target foods give generous full XP and credits to reward real bravery exploring new foods.
+  let xpGain, crGain, note;
+  if (isSafe) {
+    xpGain = (stepIndex === 4) ? 2 : 1; // 1 XP for look/smell/touch/lips, 2 for taste
+    crGain = 0; // ZERO credits for safe foods
+    note = ' (Practice Food • 0 Credits)';
+  } else {
+    xpGain = step.xp;
+    crGain = step.cr;
+    note = '';
+  }
+
   S.credits+=crGain;
   gainXP(xpGain); checkAchs();
   spawnParticles(step.emoji);
@@ -1880,8 +2658,7 @@ function completeStep(){
     ['Legendary taster!',     `You tasted the ${food.name}! Your brain is literally building new pathways right now. You are a hero!`],
   ];
   const [title,msg]=msgs[stepIndex];
-  const repeatNote = isRepeat ? '  (Practice repeat)' : '';
-  openPopup(step.emoji,title,`+${xpGain} XP  \u2022  +${crGain} Credits${repeatNote}`,msg);
+  openPopup(step.emoji,title,`+${xpGain} XP  \u2022  +${crGain} Credits${note}`,msg);
   mission.stepIndex++;
   save();
 }
@@ -1902,10 +2679,31 @@ function openPopup(icon,title,xpTxt,msg){
   document.getElementById('pop-title').textContent=title;
   document.getElementById('pop-xp').textContent=xpTxt;
   document.getElementById('pop-msg').textContent=msg;
+
+  // Populate feeling chips and note input in popup
+  if (mission && mission.food) {
+    const entry = S.journal.find(j => j.name === mission.food.name);
+    popCurrentFeeling = entry ? (entry.reaction || '') : (missionCurrentFeeling || '');
+    renderFeelingChips('pop-feeling-chips', popCurrentFeeling, 'selectPopFeeling');
+    const popNote = document.getElementById('pop-note-input');
+    if (popNote) popNote.value = entry ? (entry.note || '') : '';
+  }
+
   document.getElementById('overlay').classList.add('show');
   document.getElementById('popup').classList.add('show');
 }
+
 function closePopup(){
+  if (mission && mission.food) {
+    const popNoteVal = document.getElementById('pop-note-input') ? document.getElementById('pop-note-input').value.trim() : '';
+    saveFoodNote(mission.food.name, popCurrentFeeling, popNoteVal, mission.food.emoji, mission.isSafe, mission.food.protein);
+    // sync back to mission view
+    missionCurrentFeeling = popCurrentFeeling;
+    const mNote = document.getElementById('mission-note-input');
+    if (mNote) mNote.value = popNoteVal;
+    renderFeelingChips('mission-feeling-chips', missionCurrentFeeling, 'selectMissionFeeling');
+  }
+
   document.getElementById('overlay').classList.remove('show');
   document.getElementById('popup').classList.remove('show');
   if(!mission)return;
@@ -2032,14 +2830,51 @@ function renderJournal(){
   }
   const sNames=['','Looked','Smelled','Touched','Lip Touch','Tasted'];
   const sCols=['','#00d4e8','#f1c40f','#2ecc40','#e91e8c','#9b59b6'];
-  grid.innerHTML=S.journal.map(j=>`
+  grid.innerHTML=S.journal.map((j,i)=>`
     <div class="j-card">
-      <span class="j-emoji">${j.emoji}</span>
-      <div class="j-name">${j.name}</div>
-      <div class="j-step" style="color:${sCols[j.best]||'#00d4e8'}">Best: ${sNames[j.best]||'?'}</div>
-      <div class="j-stars">${'\u2B50'.repeat(j.best)}${'\u2606'.repeat(5-j.best)}</div>
-      <div class="j-date">${j.date}</div>
+      <span class="j-emoji">${j.emoji||'\u{1F37D}'}</span>
+      <div class="j-name">${escapeHtml(j.name)}</div>
+      <div class="j-step" style="color:${sCols[j.best]||'#00d4e8'}">Best: ${sNames[j.best]||'Explored'}</div>
+      <div class="j-stars">${'\u2B50'.repeat(j.best)}${'\u2606'.repeat(Math.max(0, 5-j.best))}</div>
+      ${j.reaction ? `<div class="j-reaction">${escapeHtml(j.reaction)}</div>` : ''}
+      ${j.note ? `<div class="j-note">&ldquo;${escapeHtml(j.note)}&rdquo;</div>` : ''}
+      <div class="j-date">${escapeHtml(j.date||'')}</div>
+      <button class="btn btn-ghost btn-xs j-edit-btn" onclick="openJournalNoteModal(${i})">${(j.reaction||j.note)?'&#9998; Edit Note':'&#10133; Add Note'}</button>
     </div>`).join('');
+}
+
+function openJournalNoteModal(index){
+  modalEditingIndex = index;
+  const j = S.journal[index];
+  if(!j) return;
+  document.getElementById('jmodal-emoji').textContent = j.emoji || '\u{1F37D}';
+  document.getElementById('jmodal-food-name').textContent = j.name;
+  modalCurrentFeeling = j.reaction || '';
+  renderFeelingChips('jmodal-feeling-chips', modalCurrentFeeling, 'selectModalFeeling');
+  document.getElementById('jmodal-note-text').value = j.note || '';
+  document.getElementById('journal-note-modal').style.display = 'block';
+}
+
+function selectModalFeeling(val){
+  modalCurrentFeeling = (modalCurrentFeeling === val) ? '' : val;
+  renderFeelingChips('jmodal-feeling-chips', modalCurrentFeeling, 'selectModalFeeling');
+}
+
+function closeJournalNoteModal(){
+  document.getElementById('journal-note-modal').style.display = 'none';
+  modalEditingIndex = -1;
+  modalCurrentFeeling = '';
+}
+
+function saveJournalNoteFromModal(){
+  if(modalEditingIndex < 0 || modalEditingIndex >= S.journal.length) return;
+  const entry = S.journal[modalEditingIndex];
+  entry.reaction = modalCurrentFeeling;
+  entry.note = (document.getElementById('jmodal-note-text').value || '').trim();
+  save();
+  closeJournalNoteModal();
+  renderJournal();
+  sndSuccess();
 }
 
 // ═══════════════════════════════
@@ -2066,7 +2901,14 @@ function removeFood(type,i){
   if(type==='safe') S.safeFoods.splice(i,1); else S.targetFoods.splice(i,1);
   save(); renderFoodTags(); buildGalaxy();
 }
-function saveName(){S.astronautName=document.getElementById('astro-name-in').value.trim()||'Astronaut';save();updateHUD();}
+function saveName(){
+  S.astronautName=document.getElementById('astro-name-in').value.trim()||'Astronaut';
+  save();
+  updateHUD();
+  const st = document.getElementById('name-save-status');
+  if(st){ st.textContent='✅ Name saved & banner updated!'; setTimeout(()=>st.textContent='',3000); }
+  sndSuccess();
+}
 function pickAstro(id,emoji){
   S.astronaut=emoji; save(); updateHUD();
   document.querySelectorAll('.ap').forEach((e,i)=>e.classList.toggle('sel',i===id));
@@ -2113,6 +2955,158 @@ function importSaveFile(event){
     }
   };
   reader.readAsText(file);
+}
+
+// ═══════════════════════════════
+// 1-CLICK CLIPBOARD BACKUP & RECOVERY
+// ═══════════════════════════════
+function copySaveCode(){
+  try {
+    const json = JSON.stringify(S);
+    const code = 'FGSAVE-' + btoa(encodeURIComponent(json));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        const st = document.getElementById('transfer-status');
+        if (st) {
+          st.innerHTML = '&#9989; <strong>Save Code copied to clipboard!</strong> You can paste this text into a note or email as a quick 1-click backup.';
+          setTimeout(() => { if (st) st.innerHTML = ''; }, 7000);
+        }
+        sndSuccess();
+      }).catch(() => {
+        prompt('Copy your Save Code below:', code);
+      });
+    } else {
+      prompt('Copy your Save Code below:', code);
+    }
+  } catch(e) {
+    alert('Could not copy save: ' + e.message);
+  }
+}
+
+function promptPasteSaveCode(){
+  const code = prompt('Paste your Save Code (starts with FGSAVE- or paste raw JSON):');
+  if (!code || !code.trim()) return;
+  try {
+    let clean = code.trim();
+    let jsonStr = '';
+    if (clean.startsWith('FGSAVE-')) {
+      clean = clean.slice(7);
+      jsonStr = decodeURIComponent(atob(clean));
+    } else {
+      jsonStr = clean;
+    }
+    const parsed = JSON.parse(jsonStr);
+    if (parsed && typeof parsed === 'object') {
+      S = { ...DEFAULTS, ...parsed };
+      save();
+      updateHUD();
+      buildGalaxy();
+      renderJournal();
+      renderAchs();
+      renderRewards();
+      updateSaveVaultSummary();
+      sndSuccess();
+      const st = document.getElementById('transfer-status');
+      if (st) {
+        st.innerHTML = '&#9989; <strong>Progress successfully restored from Save Code!</strong>';
+        setTimeout(() => { if (st) st.innerHTML = ''; }, 6000);
+      }
+      alert(`Progress Restored!\n\nAstronaut: ${S.astronautName}\nXP: ${S.xp} | Level: ${S.level}\nCredits: ${S.credits}\nFoods Logged: ${S.journal ? S.journal.length : 0}`);
+    } else {
+      alert('Invalid save code format.');
+    }
+  } catch(err) {
+    alert('Could not restore save code: ' + err.message);
+  }
+}
+
+function restoreBestBackupNow(){
+  const backups = scanStorageBackups();
+  if (!backups.length || backups[0].score <= 0) {
+    alert('No backups with progress found in this browser.');
+    return;
+  }
+  const best = backups[0];
+  S = { ...DEFAULTS, ...best.data };
+  save();
+  updateHUD();
+  buildGalaxy();
+  renderJournal();
+  renderAchs();
+  renderRewards();
+  updateSaveVaultSummary();
+  dismissRecoveryBanner();
+  sndSuccess();
+  alert(`Progress Restored!\n\nRecovered from "${best.key}":\nXP: ${S.xp} | Level: ${S.level}\nCredits: ${S.credits}\nFoods Logged: ${S.journal ? S.journal.length : 0}`);
+}
+
+function dismissRecoveryBanner(){
+  const b = document.getElementById('recovery-alert-banner');
+  if (b) b.style.display = 'none';
+}
+
+function scanAndShowBackupsUI(){
+  const backups = scanStorageBackups();
+  const box = document.getElementById('discovered-backups-box');
+  const list = document.getElementById('discovered-backups-list');
+  if (!box || !list) return;
+  box.style.display = 'block';
+
+  if (!backups.length) {
+    list.innerHTML = '<div style="font-size:11px;color:var(--dim);">No backups found in browser memory.</div>';
+    return;
+  }
+
+  list.innerHTML = backups.map((b, idx) => {
+    const d = b.data;
+    const isCurrent = (b.key === MASTER_KEY && scoreSave(d) === scoreSave(S));
+    return `
+      <div style="background:rgba(255,255,255,0.05);border:1px solid ${b.score > 0 ? 'var(--cyan)' : 'var(--border)'};border-radius:8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#fff;">
+            ${b.key} <span style="font-size:9px;color:var(--dim);">(${b.source})</span>
+            ${isCurrent ? '<span style="color:var(--green);margin-left:6px;">[Active Save]</span>' : ''}
+          </div>
+          <div style="font-size:10px;color:var(--gold);margin-top:2px;">
+            ${d.xp || 0} XP &bull; Level ${d.level || 1} &bull; ${d.credits || 0} Credits &bull; ${Array.isArray(d.journal) ? d.journal.length : 0} Foods Logged
+          </div>
+        </div>
+        <button class="btn btn-xs ${b.score > 0 ? 'btn-gold' : 'btn-ghost'}" onclick="restoreSpecificBackup(${idx})">
+          ${isCurrent ? 'Reload' : 'Restore This'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function restoreSpecificBackup(idx){
+  const backups = scanStorageBackups();
+  const b = backups[idx];
+  if (!b || !b.data) return;
+  if (!confirm(`Restore save from "${b.key}"? This has ${b.data.xp || 0} XP and ${b.data.credits || 0} Credits.`)) return;
+  S = { ...DEFAULTS, ...b.data };
+  save();
+  updateHUD();
+  buildGalaxy();
+  renderJournal();
+  renderAchs();
+  renderRewards();
+  sndSuccess();
+  updateSaveVaultSummary();
+  scanAndShowBackupsUI();
+  alert('Save restored successfully!');
+}
+
+function updateSaveVaultSummary(){
+  const sumEl = document.getElementById('save-status-summary');
+  const timeEl = document.getElementById('save-last-timestamp');
+  if (sumEl && S) {
+    const jLen = Array.isArray(S.journal) ? S.journal.length : 0;
+    sumEl.textContent = `${S.xp || 0} XP • ${S.credits || 0} Credits • ${jLen} Foods Logged`;
+  }
+  if (timeEl) {
+    timeEl.textContent = 'Auto-saved to 3 storage vaults + browser DB';
+  }
 }
 
 // ═══════════════════════════════
@@ -2245,10 +3239,10 @@ function showPanel(id){
   if(btn) btn.classList.add('active');
   if(id==='journal')       renderJournal();
   if(id==='achievements')  {checkAchs();renderAchs();}
-  if(id==='settings')      {renderFoodTags();updateMathDiffUI();applyUIScale(S.uiScale||'120');}
+  if(id==='settings')      {renderFoodTags();updateMathDiffUI();applyUIScale(S.uiScale||'120');updateSaveVaultSummary();}
   if(id==='rewards')       renderRewards();
   if(id==='galaxy')        buildGalaxy();
-  if(id==='math')          exitMathArena();
+  if(id==='math')          {exitMathArena();updateMathDiffUI();}
   sndClick();
 }
 
@@ -2271,6 +3265,22 @@ updateHUD();
 buildGalaxy();
 checkAchs();
 updateMathDiffUI();
+updateSaveVaultSummary();
+checkIndexedDBRecovery();
+
+// Check if current state has 0 progress but an older backup exists in browser memory
+if (scoreSave(S) === 0) {
+  const backups = scanStorageBackups();
+  if (backups.length > 0 && backups[0].score > 0) {
+    const best = backups[0];
+    const banner = document.getElementById('recovery-alert-banner');
+    const msg = document.getElementById('rec-banner-msg');
+    if (banner && msg) {
+      msg.textContent = `Found backup in "${best.key}" with ${best.data.xp || 0} XP, ${best.data.credits || 0} Credits, and ${best.data.journal ? best.data.journal.length : 0} food logs!`;
+      banner.style.display = 'flex';
+    }
+  }
+}
 </script>
 </body>
 </html>
